@@ -14,7 +14,10 @@ const useMessageMutation = (type, id, mutationFn) => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn,
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['messages', type, id] }),
+        // Not returned: the next message can be sent while the list reloads.
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['messages', type, id] });
+        },
     });
 };
 

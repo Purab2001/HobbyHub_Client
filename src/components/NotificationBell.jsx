@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
-import { FaBell } from 'react-icons/fa';
+import { FaRegBell } from 'react-icons/fa';
 import { useMarkNotificationsRead, useNotifications } from '../hooks/useMessages';
 
-const NotificationBell = () => {
+// Sits in the top bar, or in the phone dock when `dock` is set.
+const NotificationBell = ({ dock = false }) => {
     const { data } = useNotifications();
     const markRead = useMarkNotificationsRead();
     const [open, setOpen] = useState(false);
@@ -14,38 +16,64 @@ const NotificationBell = () => {
         if (unread) markRead.mutate();
     };
 
-    return (
-        <div className="relative mr-2" onKeyDown={(e) => e.key === 'Escape' && close()}>
-            <button
-                className="btn btn-ghost btn-circle"
-                aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
-                aria-expanded={open}
-                onClick={() => (open ? close() : setOpen(true))}
+    const badge = unread > 0 && (
+        <span className="badge badge-primary badge-xs indicator-item">{unread > 9 ? '9+' : unread}</span>
+    );
+    const button = {
+        'aria-label': unread ? `Notifications, ${unread} unread` : 'Notifications',
+        'aria-expanded': open,
+        onClick: () => (open ? close() : setOpen(true)),
+    };
+
+    const list = open && (
+        <>
+            <div className="fixed inset-0" aria-hidden="true" onClick={close} />
+            <ul
+                className={`fixed left-4 right-4 max-h-96 overflow-y-auto bg-base-100 text-base-content rounded-box shadow-lg border border-base-300 z-20 ${
+                    dock ? 'bottom-20 z-50' : 'mt-2 sm:absolute sm:left-auto sm:right-0 sm:w-80'
+                }`}
             >
-                <FaBell />
-                {unread > 0 && (
-                    <span className="badge badge-error badge-xs absolute top-0 right-0">{unread > 9 ? '9+' : unread}</span>
+                {data?.items.length ? (
+                    data.items.map((item) => (
+                        <li key={item._id} className={item.read ? '' : 'bg-base-200'}>
+                            <Link to={item.link} onClick={close} className="block px-4 py-3 text-sm hover:bg-base-300">
+                                {item.text}
+                                <span className="block text-xs text-base-content/70">{new Date(item.createdAt).toLocaleDateString()}</span>
+                            </Link>
+                        </li>
+                    ))
+                ) : (
+                    <li className="px-4 py-6 text-sm text-center text-base-content/70">No notifications yet</li>
                 )}
+            </ul>
+        </>
+    );
+
+    if (dock) {
+        return (
+            <>
+                <button type="button" {...button}>
+                    <span className="indicator">
+                        <FaRegBell className="size-5" aria-hidden="true" />
+                        {badge}
+                    </span>
+                    <span className="dock-label">Alerts</span>
+                </button>
+                {/* Outside the dock, whose styles would lay the list out as another tab. */}
+                {createPortal(list, document.body)}
+            </>
+        );
+    }
+
+    return (
+        <div className="relative" onKeyDown={(e) => e.key === 'Escape' && close()}>
+            <button type="button" className="btn btn-ghost btn-circle" {...button}>
+                <span className="indicator">
+                    <FaRegBell className="size-5" aria-hidden="true" />
+                    {badge}
+                </span>
             </button>
-            {open && (
-                <>
-                    <div className="fixed inset-0" aria-hidden="true" onClick={close} />
-                    <ul className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 mt-2 sm:w-80 max-h-96 overflow-y-auto bg-base-100 rounded-md shadow-lg border border-base-300 z-20">
-                        {data?.items.length ? (
-                            data.items.map((item) => (
-                                <li key={item._id} className={item.read ? '' : 'bg-base-200'}>
-                                    <Link to={item.link} onClick={close} className="block px-4 py-3 text-sm hover:bg-base-300">
-                                        {item.text}
-                                        <span className="block text-xs opacity-60">{new Date(item.createdAt).toLocaleDateString()}</span>
-                                    </Link>
-                                </li>
-                            ))
-                        ) : (
-                            <li className="px-4 py-6 text-sm text-center opacity-70">No notifications yet</li>
-                        )}
-                    </ul>
-                </>
-            )}
+            {list}
         </div>
     );
 };

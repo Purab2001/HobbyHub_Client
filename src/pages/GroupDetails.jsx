@@ -1,8 +1,6 @@
 import React from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { FaCalendarAlt, FaUsers, FaUserCircle } from 'react-icons/fa';
-import { BiSolidCategory } from 'react-icons/bi';
-import { MdLocationOn } from 'react-icons/md';
+import Avatar from '../components/Avatar';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import ErrorMessage from '../ui/ErrorMessage';
 import JoinPanel from '../components/groups/JoinPanel';
@@ -10,21 +8,37 @@ import MemberList from '../components/groups/MemberList';
 import GroupEvents from '../components/events/GroupEvents';
 import Chat from '../components/Chat';
 import ReportButton from '../components/ReportButton';
-import { useMembership } from '../hooks/useMembership';
+import { useMembers, useMembership } from '../hooks/useMembership';
+import { useGroupEvents } from '../hooks/useEvents';
+import { agendaDay } from '../lib/eventDates';
 import { useRoom } from '../hooks/useRealtime';
 import HobbyCard from '../assets/HobbyCard.jpg';
 import { useGroup } from '../hooks/useGroups';
 import { formatDate } from '../lib/dates';
 
-const Fact = ({ icon, label, children }) => (
-    <div className="flex items-center gap-4">
-        {icon}
-        <div>
-            <div className="font-medium">{label}</div>
-            <div>{children}</div>
-        </div>
-    </div>
-);
+// The owner and moderators. The member list puts them first.
+const Organisers = ({ group }) => {
+    const { data } = useMembers(group._id, 1);
+    const people = data?.items.filter((person) => person.role !== 'member') || [];
+    return (
+        <aside>
+            <h2 className="border-b-2 border-base-content pb-3 text-sm font-bold">Organisers</h2>
+            <ul>
+                {people.map((person) => (
+                    <li key={person.uid} className="border-b border-base-300">
+                        <Link to={`/u/${person.uid}`} className="flex items-center gap-3 py-3">
+                            <Avatar name={person.name} photo={person.photo} />
+                            <span className="grow font-semibold">{person.name}</span>
+                            <span className="badge badge-ghost">{person.role === 'owner' ? 'Owner' : 'Moderator'}</span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+            {/* Groups made before accounts existed have a name but no member record. */}
+            {data && !people.length && <p className="py-3 font-semibold">{group.createdBy}</p>}
+        </aside>
+    );
+};
 
 // Keeps the page live for members, whichever tab is open.
 const LiveRoom = ({ groupId }) => {
@@ -37,6 +51,7 @@ const GroupDetails = () => {
     const [params, setParams] = useSearchParams();
     const { data: group, isPending, error, refetch } = useGroup(id);
     const role = useMembership(id).data?.role;
+    const upcoming = useGroupEvents(id, 'upcoming').data?.items;
 
     if (isPending) return <LoadingSpinner />;
     if (error) return <ErrorMessage error={error} onRetry={error.status === 404 ? undefined : refetch} />;
@@ -50,73 +65,75 @@ const GroupDetails = () => {
     const tab = tabs.find(([key]) => key === params.get('tab'))?.[0] || 'about';
 
     return (
-        <section className="bg-base-200 min-h-[calc(100vh-65px)]">
-            <div className="container mx-auto px-6 py-16">
-                <div className="max-w-4xl mx-auto bg-base-100 rounded-lg overflow-hidden shadow-md">
-                    <img src={group.imageUrl || HobbyCard} alt="" className="w-full h-64 object-cover" />
+        <section className="min-h-[calc(100vh-65px)]">
+            <img src={group.imageUrl || HobbyCard} alt="" className="w-full h-48 md:h-64 object-cover" />
 
-                    <div className="p-6">
-                        <h1 className="text-2xl md:text-3xl font-bold mb-3">{group.groupName}</h1>
-                        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm opacity-70">
-                            <span className="flex items-center gap-2"><BiSolidCategory /> {group.category}</span>
-                            <span className="flex items-center gap-2"><MdLocationOn /> {group.location}</span>
+            <div className="max-w-6xl mx-auto px-4 lg:px-12 py-8">
+                <div className="flex flex-wrap items-end gap-6">
+                    <div className="grow basis-80 min-w-0">
+                        <div className="flex flex-wrap gap-2">
+                            <span className="badge badge-soft badge-primary">{group.category}</span>
+                            <span className="badge badge-ghost">{group.location}</span>
+                        </div>
+                        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mt-3 break-words">{group.groupName}</h1>
+                    </div>
+                    <div className="flex flex-col items-start sm:items-end gap-2">
+                        <JoinPanel group={group} />
+                        <ReportButton targetType="group" targetId={group._id} />
+                    </div>
+                </div>
+
+                <div className="stats stats-vertical sm:stats-horizontal border border-base-300 w-full my-6">
+                    <div className="stat">
+                        <div className="stat-title">Members</div>
+                        <div className="stat-value">{group.memberCount}</div>
+                        <div className="stat-desc">of {group.maxMembers} places</div>
+                    </div>
+                    <div className="stat">
+                        <div className="stat-title">Upcoming events</div>
+                        <div className="stat-value">{upcoming ? upcoming.length : '–'}</div>
+                        <div className="stat-desc">
+                            {upcoming?.length ? `Next on ${agendaDay(upcoming[0])}` : 'Nothing planned yet'}
                         </div>
                     </div>
+                </div>
 
-                    <div role="tablist" className="tabs tabs-border px-4 border-b border-base-300">
-                        {tabs.map(([key, label]) => (
-                            <button
-                                key={key}
-                                role="tab"
-                                aria-selected={tab === key}
-                                className={`tab ${tab === key ? 'tab-active' : ''}`}
-                                onClick={() => setParams(key === 'about' ? {} : { tab: key }, { replace: true })}
-                            >
-                                {label}
-                            </button>
-                        ))}
-                    </div>
+                <div role="tablist" className="tabs tabs-border tabs-lg flex-nowrap overflow-x-auto mb-6">
+                    {tabs.map(([key, label]) => (
+                        <button
+                            key={key}
+                            role="tab"
+                            aria-selected={tab === key}
+                            className={`tab whitespace-nowrap ${tab === key ? 'tab-active font-semibold' : 'text-base-content/70'}`}
+                            onClick={() => setParams(key === 'about' ? {} : { tab: key }, { replace: true })}
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </div>
 
-                    <div role="tabpanel" className="p-6">
+                <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] gap-12">
+                    <div role="tabpanel" className="min-w-0">
                         {tab === 'members' && <MemberList groupId={group._id} />}
                         {tab === 'events' && <GroupEvents groupId={group._id} />}
                         {tab === 'discussion' &&
                             (role ? (
                                 <Chat type="group" id={group._id} canModerate={role !== 'member'} />
                             ) : (
-                                <p className="text-center py-8 opacity-70">Join this group to take part in the discussion.</p>
+                                <p className="py-8 text-base-content/70">Join this group to take part in the discussion.</p>
                             ))}
                         {tab === 'about' && (
                             <>
-                                <p className="whitespace-pre-line text-base-content/80 mb-8">{group.description}</p>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                    <Fact icon={<FaCalendarAlt size={20} />} label="Start date">
-                                        {formatDate(group.startDate)}
-                                    </Fact>
-                                    <Fact icon={<FaUsers size={20} />} label="Members">
-                                        {group.memberCount} of {group.maxMembers}
-                                    </Fact>
-                                    <Fact icon={<FaUserCircle size={20} />} label="Organizer">
-                                        {group.ownerUid ? (
-                                            <Link to={`/u/${group.ownerUid}`} className="link">{group.createdBy}</Link>
-                                        ) : (
-                                            group.createdBy
-                                        )}
-                                    </Fact>
-                                </div>
-                                <div className="mt-6 text-right">
-                                    <ReportButton targetType="group" targetId={group._id} />
-                                </div>
+                                <p className="whitespace-pre-line text-lg text-base-content/80 mb-6">{group.description}</p>
+                                <p className="text-base-content/70">Started {formatDate(group.startDate)}</p>
                             </>
                         )}
                     </div>
 
-                    {role && <LiveRoom groupId={group._id} />}
-                    <div className="border-t border-base-300 p-6 flex justify-center">
-                        <JoinPanel group={group} />
-                    </div>
+                    <Organisers group={group} />
                 </div>
             </div>
+            {role && <LiveRoom groupId={group._id} />}
         </section>
     );
 };

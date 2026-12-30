@@ -1,74 +1,81 @@
 import React from 'react';
-import { FaPlus, FaLayerGroup, FaUsers } from 'react-icons/fa';
-import LoadingSpinner from '../../ui/LoadingSpinner';
-import ErrorMessage from '../../ui/ErrorMessage';
-import { useMyGroups } from '../../hooks/useGroups';
-import { useMyEvents } from '../../hooks/useEvents';
-import EventCard from '../../components/events/EventCard';
 import { Link } from 'react-router';
+import EmptyState from '../../ui/EmptyState';
+import ErrorMessage from '../../ui/ErrorMessage';
+import LoadingSpinner from '../../ui/LoadingSpinner';
+import PageHeading from '../../ui/PageHeading';
+import SectionHeading from '../../ui/SectionHeading';
+import Agenda from '../../components/events/Agenda';
+import { useAuth } from '../../hooks/useAuth';
+import { useMyEvents } from '../../hooks/useEvents';
+import { useMyGroups } from '../../hooks/useGroups';
 
 const DashboardHome = () => {
+    const { user } = useAuth();
     const { data, isPending, error, refetch } = useMyGroups();
-    const events = useMyEvents().data?.items || [];
+    const events = useMyEvents();
 
     if (isPending) return <LoadingSpinner />;
     if (error) return <ErrorMessage error={error} onRetry={refetch} />;
 
     const owned = data.items.filter((group) => group.role === 'owner');
-    const joined = data.items.filter((group) => group.role !== 'owner');
-    const peopleInOwned = owned.reduce((sum, group) => sum + group.memberCount, 0);
+    const stats = [
+        ['Groups you own', owned.length],
+        ['Groups joined', data.items.length - owned.length],
+        ['Members in your groups', owned.reduce((sum, group) => sum + group.memberCount, 0)],
+    ];
     // The server sends the most recent first.
     const recentGroups = data.items.slice(0, 5);
 
-    const stats = [
-        { title: 'Groups You Own', value: owned.length, icon: <FaPlus /> },
-        { title: 'Groups Joined', value: joined.length, icon: <FaLayerGroup /> },
-        { title: 'Members in Your Groups', value: peopleInOwned, icon: <FaUsers /> },
-    ];
-
     return (
-        <div className="p-6 md:p-10">
-            <h1 className="text-2xl font-bold mb-6">Dashboard Home</h1>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-                {stats.map((stat) => (
-                    <div key={stat.title} className="bg-base-100 rounded-lg shadow p-6 flex flex-col items-center">
-                        <div className="text-3xl mb-2 text-primary">{stat.icon}</div>
-                        <div className="text-2xl font-bold">{stat.value}</div>
-                        <div className="text-base opacity-80">{stat.title}</div>
+        <>
+            <PageHeading title={user.displayName ? `Hello, ${user.displayName}` : 'Overview'} note="Your groups and what is coming up." />
+
+            <div className="stats stats-vertical sm:stats-horizontal border border-base-300 w-full mb-12">
+                {stats.map(([title, value]) => (
+                    <div key={title} className="stat">
+                        <div className="stat-title">{title}</div>
+                        <div className="stat-value">{value}</div>
                     </div>
                 ))}
             </div>
-            <div className="mb-10">
-                <h2 className="text-xl font-semibold mb-4">Your Upcoming Events</h2>
-                {events.length === 0 ? (
-                    <div className="opacity-60">Nothing planned. <Link to="/events" className="link">Find an event</Link></div>
+
+            <section className="mb-12">
+                <SectionHeading title="Your upcoming events" />
+                {events.isPending ? (
+                    <p className="text-base-content/70">Loading events...</p>
+                ) : events.error ? (
+                    <ErrorMessage error={events.error} onRetry={events.refetch} />
+                ) : events.data.items.length === 0 ? (
+                    <EmptyState text="Nothing planned yet.">
+                        <Link to="/events" className="btn btn-outline">Find an event</Link>
+                    </EmptyState>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                        {events.slice(0, 6).map((event) => <EventCard key={event._id} event={event} />)}
-                    </div>
+                    <Agenda events={events.data.items.slice(0, 6)} />
                 )}
-            </div>
-            <div>
-                <h2 className="text-xl font-semibold mb-4">Recent Activity</h2>
+            </section>
+
+            <section>
+                <SectionHeading title="Recent activity" />
                 {recentGroups.length === 0 ? (
-                    <div className="opacity-60">No recent activity.</div>
+                    <EmptyState text="You haven't joined any groups yet.">
+                        <Link to="/groups" className="btn btn-outline">Find a group</Link>
+                    </EmptyState>
                 ) : (
-                    <ul className="space-y-3">
+                    <ul>
                         {recentGroups.map((group) => (
-                            <li key={group._id} className="bg-base-100 rounded shadow p-4 flex items-center">
-                                <span className="mr-3 text-lg text-primary"><FaPlus /></span>
+                            <li key={group._id} className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-base-300 py-3">
                                 <span>
-                                    <span className="font-medium">{group.role === 'owner' ? 'Your group' : 'Joined'}</span> — <Link to={`/groups/${group._id}`} className="link">{group.groupName}</Link>
-                                    <span className="ml-2 text-xs opacity-70">
-                                        {new Date(group.joinedAt).toLocaleDateString()}
-                                    </span>
+                                    {group.role === 'owner' ? 'You own ' : 'You joined '}
+                                    <Link to={`/groups/${group._id}`} className="font-semibold hover:underline">{group.groupName}</Link>
                                 </span>
+                                <span className="text-sm text-base-content/70">{new Date(group.joinedAt).toLocaleDateString()}</span>
                             </li>
                         ))}
                     </ul>
                 )}
-            </div>
-        </div>
+            </section>
+        </>
     );
 };
 

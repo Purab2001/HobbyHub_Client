@@ -65,19 +65,19 @@ const MemberList = ({ groupId }) => {
 
     return (
         <>
-            <ul className="divide-y divide-base-200">
+            <ul className="divide-y divide-base-300 border-t-2 border-base-content">
                 {data.items.map((person) => (
                     <li key={person.uid} className="flex flex-col sm:flex-row sm:items-center gap-3 py-4">
                         <Link to={`/u/${person.uid}`} className="flex items-center gap-3 flex-1">
                             <Avatar name={person.name} photo={person.photo} />
-                            <span className="font-medium">{person.name}</span>
-                            {ROLE_LABELS[person.role] && <span className="badge badge-sm">{ROLE_LABELS[person.role]}</span>}
+                            <span className="font-semibold">{person.name}</span>
+                            {ROLE_LABELS[person.role] && <span className="badge badge-sm badge-ghost">{ROLE_LABELS[person.role]}</span>}
                         </Link>
                         <div className="flex flex-wrap gap-2">
                             {actionsFor(person).map(([label, onClick]) => (
                                 <button
                                     key={label}
-                                    className="btn btn-xs btn-outline shadow-none"
+                                    className="btn btn-sm btn-outline"
                                     aria-label={`${label}: ${person.name}`}
                                     disabled={busy}
                                     onClick={onClick}

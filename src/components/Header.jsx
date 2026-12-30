@@ -1,104 +1,73 @@
-import React, { useState, useEffect } from 'react';
-// eslint-disable-next-line no-unused-vars
-import { motion } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import TypewriterEffect from '../ui/TypewriterEffect';
 import slider1 from '../assets/slider1.jpg';
 import slider2 from '../assets/slider2.jpg';
 import slider3 from '../assets/slider3.jpg';
 
+const SLIDES = [
+    {
+        title: 'Discover local hobbies',
+        text: 'Find groups of people who share your interests and passions in your local area.',
+        label: 'Explore groups',
+        to: '/groups',
+        image: slider1,
+    },
+    {
+        title: 'Connect with enthusiasts',
+        text: 'Join communities of like-minded people who share your passion.',
+        label: 'Browse events',
+        to: '/events',
+        image: slider2,
+    },
+    {
+        title: 'Share your passions',
+        text: 'Create your own group and invite others to your favourite activities.',
+        label: 'Create a group',
+        to: '/dashboard/create-groups',
+        image: slider3,
+    },
+];
+
 const Header = () => {
-    const [activeSlide, setActiveSlide] = useState(1);
+    const [active, setActive] = useState(0);
+    // Stops for good once someone picks a slide, and never starts with reduced motion.
+    const [auto, setAuto] = useState(() => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    const slide = SLIDES[active];
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            setActiveSlide((prev) => (prev === 3 ? 1 : prev + 1));
-        }, 7000);
-
-        return () => clearInterval(interval);
-    }, []);
-
-    const goToSlide = (slideNumber) => {
-        setActiveSlide(slideNumber);
-    };
-
-    const slideContent = [
-        {
-            title: "Discover Local Hobbies",
-            description: "Find groups of people who share your interests and passions in your local area.",
-            buttonText: "Explore Groups",
-            buttonLink: "/groups"
-        },
-        {
-            title: "Connect With Enthusiasts",
-            description: "Join communities of like-minded individuals who share your passion.",
-            buttonText: "Browse Communities",
-            buttonLink: "/groups"
-        },
-        {
-            title: "Share Your Passions",
-            description: "Create your own groups and invite others to participate in your favorite activities.",
-            buttonText: "Create a Group",
-            buttonLink: "/dashboard/create-groups"
-        }
-    ];
+        if (!auto) return undefined;
+        const timer = setInterval(() => setActive((index) => (index + 1) % SLIDES.length), 7000);
+        return () => clearInterval(timer);
+    }, [auto]);
 
     return (
-        <motion.div
-            className="relative w-full h-[650px] overflow-hidden"
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.8 }}
-        >
-            {[1, 2, 3].map((slideNumber) => (
-                <div
-                    key={slideNumber}
-                    className={`absolute w-full h-full transition-opacity duration-500 ${activeSlide === slideNumber ? "opacity-100 z-10" : "opacity-0 z-0"
-                        }`}
-                >
-                    <img
-                        src={slideNumber === 1 ? slider1 : slideNumber === 2 ? slider2 : slider3}
-                        className="w-full h-full object-cover"
-                        alt={`Slide ${slideNumber}`}
-                    />
-                    <div className="absolute inset-0 bg-black/50"></div>
-
-                    <div className="absolute inset-0 flex items-center">
-                        <div className="px-6 md:px-12 lg:px-24 container mx-auto">
-                            <div className="max-w-xl">
-                                {activeSlide === slideNumber && (
-                                    <TypewriterEffect
-                                        key={`typewriter-${slideNumber}`}
-                                        text={slideContent[slideNumber - 1].title}
-                                    />
-                                )}
-                                <p className="text-lg md:text-xl mb-8 text-white">
-                                    {slideContent[slideNumber - 1].description}
-                                </p>
-                                <Link to={slideContent[slideNumber - 1].buttonLink}>
-                                    <button className="btn bg-white hover:bg-gray-100 text-slate-800 border-none shadow-none p-6 font-medium rounded-md text-lg">
-                                        {slideContent[slideNumber - 1].buttonText}
-                                    </button>
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
+        <section className="grid md:grid-cols-2 border-b border-base-300" aria-roledescription="carousel">
+            <div className="flex flex-col justify-center items-start gap-5 px-4 lg:px-12 py-10 md:py-14">
+                <h1 className="text-4xl lg:text-6xl font-extrabold tracking-tight leading-none md:min-h-[2em]">{slide.title}</h1>
+                <p className="text-lg text-base-content/80 max-w-md md:min-h-[3.5rem]">{slide.text}</p>
+                <Link to={slide.to} className="btn btn-primary btn-lg">{slide.label}</Link>
+                <div className="join">
+                    {SLIDES.map((item, index) => (
+                        <button
+                            key={item.title}
+                            type="button"
+                            className={`join-item btn btn-sm ${index === active ? 'btn-primary' : ''}`}
+                            aria-label={`Show slide ${index + 1}`}
+                            aria-current={index === active}
+                            onClick={() => {
+                                setActive(index);
+                                setAuto(false);
+                            }}
+                        >
+                            {index + 1}
+                        </button>
+                    ))}
                 </div>
-            ))}
-
-            <div className="absolute bottom-8 left-0 right-0 flex justify-center gap-2 z-20">
-                {[1, 2, 3].map((slideNumber) => (
-                    <button
-                        key={slideNumber}
-                        onClick={() => goToSlide(slideNumber)}
-                        className={`w-3 h-3 rounded-full transition-colors ${activeSlide === slideNumber ? "bg-white" : "bg-white/50"
-                            }`}
-                        aria-label={`Go to slide ${slideNumber}`}
-                    />
-                ))}
             </div>
-        </motion.div>
+            <div className="relative min-h-64 md:min-h-[26rem]">
+                <img src={slide.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            </div>
+        </section>
     );
 };
 

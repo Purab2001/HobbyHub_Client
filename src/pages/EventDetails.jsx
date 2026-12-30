@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { FaCalendarAlt, FaUsers } from 'react-icons/fa';
 import { MdLocationOn } from 'react-icons/md';
 import LoadingSpinner from '../ui/LoadingSpinner';
+import SectionHeading from '../ui/SectionHeading';
 import ErrorMessage from '../ui/ErrorMessage';
 import Button from '../ui/Button';
 import showAlert from '../ui/Alert';
@@ -18,25 +19,28 @@ import { downloadIcs } from '../lib/ics';
 
 const EventMap = lazy(() => import('../components/events/EventMap'));
 
-const Card = ({ title, children }) => (
-    <div className="bg-base-100 rounded-lg shadow-md p-6">
-        {title && <h2 className="text-xl font-semibold mb-4">{title}</h2>}
-        {children}
+const Fact = ({ icon, title, children }) => (
+    <div className="flex gap-3">
+        <span className="mt-1 shrink-0" aria-hidden="true">{icon}</span>
+        <div className="grow">
+            <p className="font-bold">{title}</p>
+            {children}
+        </div>
     </div>
 );
 
 const Attendees = ({ eventId }) => {
     const { data } = useAttendees(eventId);
     if (!data) return null;
-    if (!data.items.length) return <p className="opacity-70">No replies yet.</p>;
+    if (!data.items.length) return <p className="text-base-content/70">No replies yet.</p>;
     return (
-        <ul className="flex flex-wrap gap-4">
+        <ul className="flex flex-wrap gap-x-6 gap-y-3">
             {data.items.map((person) => (
                 <li key={person.uid}>
                     <Link to={`/u/${person.uid}`} className="flex items-center gap-2">
                         <Avatar name={person.name} photo={person.photo} />
                         <span>{person.name}</span>
-                        {person.status === 'waitlisted' && <span className="badge badge-sm">Waiting</span>}
+                        {person.status === 'waitlisted' && <span className="badge badge-sm badge-warning">Waiting</span>}
                     </Link>
                 </li>
             ))}
@@ -79,58 +83,100 @@ const EventDetails = () => {
         setEditing(false);
     };
 
+    const left = Math.max(0, event.capacity - event.goingCount);
+
     return (
-        <section className="bg-base-200 min-h-[calc(100vh-65px)]">
-            <div className="container mx-auto px-6 py-12 max-w-4xl space-y-6">
-                <Card>
-                    <Link to={`/groups/${event.groupId}?tab=events`} className="link text-sm">{event.groupName}</Link>
-                    <h1 className="text-2xl md:text-3xl font-bold my-2">{event.title}</h1>
-                    {event.status === 'cancelled' && <p className="badge badge-error mb-2">Cancelled</p>}
-                    <p className="flex items-start gap-2 mt-2">
-                        <FaCalendarAlt className="mt-1 shrink-0" /> <span>{eventDay(event)}, {eventTime(event)}</span>
-                    </p>
-                    <p className="flex items-start gap-2 mt-2">
-                        <MdLocationOn className="mt-1 shrink-0" /> <span>{event.venue}</span>
-                    </p>
-                    <p className="flex items-center gap-2 mt-2">
-                        <FaUsers className="shrink-0" /> {event.goingCount} of {event.capacity} going
-                    </p>
-                    {event.description && <p className="whitespace-pre-line mt-4 text-base-content/80">{event.description}</p>}
+        <section className="min-h-[calc(100vh-65px)] px-4 lg:px-12 py-6">
+            <div className="max-w-6xl mx-auto">
+                <nav className="breadcrumbs text-sm" aria-label="Breadcrumb">
+                    <ul>
+                        <li><Link to="/events">Events</Link></li>
+                        <li><Link to={`/groups/${event.groupId}?tab=events`}>{event.groupName}</Link></li>
+                        <li>{event.title}</li>
+                    </ul>
+                </nav>
 
-                    <div className="flex flex-wrap justify-center gap-3 mt-6 border-t border-base-300 pt-6">
-                        <RsvpPanel event={event} />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3 mt-4">
-                        {open && <Button variant="outline" size="sm" onClick={() => downloadIcs(event)}>Add to calendar</Button>}
-                        {canManage && open && (
-                            <>
-                                <Button variant="outline" size="sm" onClick={() => setEditing(!editing)}>Edit</Button>
-                                <Button variant="outline" size="sm" onClick={confirmCancel} disabled={cancel.isPending}>Cancel event</Button>
-                            </>
+                <div className="grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr] gap-x-10 gap-y-8 mt-4">
+                    <div>
+                        <div className="flex flex-wrap gap-2">
+                            <span className="badge badge-soft badge-primary">{event.category}</span>
+                            {event.status === 'cancelled' && <span className="badge badge-error">Cancelled</span>}
+                        </div>
+                        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight my-3 break-words">{event.title}</h1>
+                        {event.description && (
+                            <p className="text-lg text-base-content/80 whitespace-pre-line max-w-2xl">{event.description}</p>
                         )}
-                        <div className="ml-auto"><ReportButton targetType="event" targetId={event._id} /></div>
                     </div>
-                </Card>
 
-                {editing && (
-                    <Card title="Edit event">
-                        <EventForm event={event} submitLabel="Save changes" onSubmit={save} onCancel={() => setEditing(false)} />
-                    </Card>
-                )}
+                    {/* Comes right after the title on phones, so replying needs no scrolling. */}
+                    <aside className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
+                        <div className="card card-border lg:sticky lg:top-24">
+                            <div className="card-body gap-4">
+                                <Fact icon={<FaCalendarAlt />} title={eventDay(event)}>
+                                    <p className="text-base-content/70">{eventTime(event)}</p>
+                                </Fact>
+                                <Fact icon={<MdLocationOn />} title={event.venue} />
+                                <Fact icon={<FaUsers />} title={left ? `${left} ${left === 1 ? 'place' : 'places'} left` : 'No places left'}>
+                                    <progress
+                                        className="progress progress-primary w-full"
+                                        value={event.goingCount}
+                                        max={event.capacity}
+                                        aria-label="Places filled"
+                                    />
+                                    <p className="text-base-content/70">{event.goingCount} of {event.capacity} going</p>
+                                </Fact>
 
-                {event.coordinates && (
-                    <Suspense fallback={<LoadingSpinner />}>
-                        <EventMap events={[event]} className="h-64" />
-                    </Suspense>
-                )}
+                                <RsvpPanel event={event} />
+                                {open && <Button variant="outline" onClick={() => downloadIcs(event)}>Add to calendar</Button>}
 
-                <Card title="Who's coming"><Attendees eventId={event._id} /></Card>
+                                <div className="divider my-0" />
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {canManage && open && (
+                                        <>
+                                            <Button variant="outline" size="sm" onClick={() => setEditing(!editing)}>Edit</Button>
+                                            <button
+                                                type="button"
+                                                className="btn btn-sm btn-outline btn-error"
+                                                onClick={confirmCancel}
+                                                disabled={cancel.isPending}
+                                            >
+                                                Cancel event
+                                            </button>
+                                        </>
+                                    )}
+                                    <div className="ml-auto"><ReportButton targetType="event" targetId={event._id} /></div>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
 
-                {role && (
-                    <Card title="Event chat">
-                        <Chat type="event" id={event._id} canModerate={canManage} />
-                    </Card>
-                )}
+                    <div className="flex flex-col gap-8 min-w-0">
+                        {editing && (
+                            <div>
+                                <SectionHeading title="Edit event" />
+                                <EventForm event={event} submitLabel="Save changes" onSubmit={save} onCancel={() => setEditing(false)} />
+                            </div>
+                        )}
+
+                        {event.coordinates && (
+                            <Suspense fallback={<div className="skeleton h-72" />}>
+                                <EventMap events={[event]} className="h-72" />
+                            </Suspense>
+                        )}
+
+                        <div>
+                            <SectionHeading title="Who's coming" />
+                            <Attendees eventId={event._id} />
+                        </div>
+
+                        {role && (
+                            <div>
+                                <SectionHeading title="Event chat" note="Visible to group members" />
+                                <Chat type="event" id={event._id} canModerate={canManage} />
+                            </div>
+                        )}
+                    </div>
+                </div>
             </div>
         </section>
     );

@@ -1,35 +1,29 @@
 import React from 'react';
 import { Link, useRouteError } from 'react-router';
-import Lottie from 'lottie-react';
-import errorAnimation from '../assets/error-404.json';
-import Button from '../ui/Button';
 
+// Shown for unknown addresses, and by the router when a page crashes.
 const ErrorPage = () => {
     const error = useRouteError();
-    
+    const missing = !error || error.status === 404;
+
     return (
-        <div className="min-h-[calc(100vh-65px)] flex flex-col items-center justify-center bg-base-100 px-4">
-            <div className="w-72 h-72 mb-4">
-                <Lottie 
-                    animationData={errorAnimation} 
-                    loop={true}
-                    autoplay={true}
-                />
+        <section className="min-h-[calc(100vh-65px)] bg-base-100 flex flex-col justify-center px-4 lg:px-12 py-16">
+            <div className="max-w-3xl w-full mx-auto">
+                <p className="text-8xl md:text-9xl font-extrabold tracking-tighter text-primary">{missing ? '404' : 'Error'}</p>
+                <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight border-t-2 border-base-content pt-6 mt-6">
+                    {missing ? "We can't find that page" : 'Something went wrong'}
+                </h1>
+                <p className="text-lg text-base-content/70 mt-3">
+                    {missing
+                        ? 'The link may be old, or the address may have a typo.'
+                        : 'This page stopped working. Reload it, or go back to the home page.'}
+                </p>
+                <div className="flex flex-wrap gap-3 mt-8">
+                    <Link to="/" className="btn btn-primary">Go to home</Link>
+                    <Link to="/events" className="btn btn-outline">Browse events</Link>
+                </div>
             </div>
-            
-            <h1 className="text-4xl font-bold text-error mb-2">Oops!</h1>
-            <p className="text-xl mb-4">Sorry, an unexpected error has occurred.</p>
-            
-            <p className="text-gray-500 mb-6">
-                {error?.statusText || error?.message || "Something went wrong"}
-            </p>
-            
-            <Link to="/">
-                <Button variant="primary" size="md">
-                    Go to Home
-                </Button>
-            </Link>
-        </div>
+        </section>
     );
 };
 

@@ -31,8 +31,8 @@ const UpdateModal = ({ group, onClose }) => {
             }}
         >
             <div className="modal-box max-w-2xl">
-                <h2 id="update-group-title" className="text-xl font-bold mb-6">Update Group</h2>
-                <GroupForm group={group} submitLabel="Update Group" onSubmit={handleSubmit} onCancel={onClose} />
+                <h2 id="update-group-title" className="text-2xl font-bold tracking-tight mb-6">Edit group</h2>
+                <GroupForm group={group} submitLabel="Save changes" onSubmit={handleSubmit} onCancel={onClose} />
             </div>
         </dialog>
     );

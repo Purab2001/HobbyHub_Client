@@ -1,302 +1,96 @@
-import React, { useContext, useState, useRef, useEffect } from 'react';
-import { NavLink, Link } from 'react-router';
+import React, { useContext } from 'react';
+import { Link, NavLink } from 'react-router';
+import { FaBars, FaMoon, FaSignOutAlt, FaSun } from 'react-icons/fa';
 import { ThemeContext } from '../context/ThemeContext';
+import { useAuth } from '../hooks/useAuth';
+import { useSignOut } from '../hooks/useSignOut';
 import logo from '/logo.svg';
-import Button from '../ui/Button';
-import { AuthContext } from '../context/AuthContext';
-import { FaBars, FaSignOutAlt } from 'react-icons/fa';
-import showAlert from '../ui/Alert';
+import Avatar from './Avatar';
 import NotificationBell from './NotificationBell';
+
+const LINKS = [
+    ['/events', 'Events'],
+    ['/groups', 'Groups'],
+    ['/dashboard/create-groups', 'Start a group'],
+];
+
+// daisyUI dropdowns stay open while focused, so leave focus after a choice.
+const closeMenu = () => document.activeElement?.blur();
+
+const navStyle = ({ isActive }) => `font-medium ${isActive ? 'menu-active' : ''}`;
 
 const Navbar = () => {
     const { theme, toggleTheme } = useContext(ThemeContext);
-    const { user, logOut } = useContext(AuthContext);
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [isProfileOpen, setIsProfileOpen] = useState(false);
-    const profileRef = useRef(null);
-    const timeoutRef = useRef(null);
-
-    const toggleMenu = () => {
-        setIsMenuOpen(!isMenuOpen);
-    };
-
-    const handleProfileMouseEnter = () => {
-        if (timeoutRef.current) {
-            clearTimeout(timeoutRef.current);
-            timeoutRef.current = null;
-        }
-        setIsProfileOpen(true);
-    };
-
-    const handleProfileMouseLeave = () => {
-        timeoutRef.current = setTimeout(() => {
-            setIsProfileOpen(false);
-        }, 1000);
-    };
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (profileRef.current && !profileRef.current.contains(event.target)) {
-                setIsProfileOpen(false);
-            }
-        };
-
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-            if (timeoutRef.current) {
-                clearTimeout(timeoutRef.current);
-            }
-        };
-    }, []);
-
-    const handleLogout = async () => {
-        if (timeoutRef.current) {
-            clearTimeout(timeoutRef.current);
-            timeoutRef.current = null;
-        }
-        setIsProfileOpen(false);
-
-        showAlert({
-            title: 'Sign Out',
-            text: 'Are you sure you want to sign out?',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'Yes, Sign Out',
-            cancelButtonText: 'Cancel',
-            onConfirm: async () => {
-                try {
-                    await logOut();
-                    showAlert({
-                        title: 'Success',
-                        text: 'You have been signed out successfully',
-                        icon: 'success'
-                    });
-                } catch (error) {
-                    console.error('Logout error:', error);
-                    showAlert({
-                        title: 'Error',
-                        text: 'Failed to sign out. Please try again.',
-                        icon: 'error'
-                    });
-                }
-            }
-        });
-    };
-
-    const navLinkStyles = ({ isActive }) => {
-        return isActive ? "underline decoration-1 underline-offset-6" : "";
-    };
-
-    const mobileLinkStyles = ({ isActive }) => {
-        return `block py-2 px-4 w-full text-left ${isActive ? "bg-base-200" : ""}`;
-    };
+    const { user } = useAuth();
+    const signOut = useSignOut();
 
     return (
-        <div className="sticky top-0 z-50 bg-base-100 px-6 md:px-12 lg:px-24">
-            <div className="navbar container mx-auto">
-                <div className="navbar-start">
-                    <div className="relative">
-                        {/* Small screens: Button for mobile dropdown */}
-                        <div className="xl:hidden">
-                            <button
-                                className="flex items-center text-2xl font-bold normal-case cursor-pointer"
-                                onClick={toggleMenu}
-                            >
-                                <FaBars className="mr-3 text-lg" aria-hidden="true" />
-                                <img src={logo} alt="logo" className='w-8 h-8 mr-2' />
-                                <span className="hidden md:inline">HobbyHub</span>
-                            </button>
+        <header className="sticky top-0 z-50 bg-base-100 border-b border-base-300">
+            <div className="navbar px-4 lg:px-12">
+                <div className="navbar-start gap-2 lg:gap-6">
+                    <div className="dropdown lg:hidden">
+                        <div tabIndex={0} role="button" className="btn btn-ghost btn-square" aria-label="Menu">
+                            <FaBars className="size-5" aria-hidden="true" />
                         </div>
-
-                        {/* Medium & Large screens: Link to home */}
-                        <div className="hidden xl:block">
-                            <Link
-                                to="/"
-                                className="flex items-center text-2xl font-bold normal-case cursor-pointer"
-                            >
-                                <img src={logo} alt="logo" className='w-8 h-8 mr-2' />
-                                HobbyHub
-                            </Link>
-                        </div>
-
-                        {/* Mobile dropdown menu */}
-                        {isMenuOpen && (
-                            <div className="absolute top-full left-0 mt-2 w-56 bg-base-100 shadow-lg rounded-md z-50 xl:hidden">
-                                <NavLink to="/" className={mobileLinkStyles} onClick={toggleMenu}>
-                                    Home
-                                </NavLink>
-                                <NavLink to="/groups" className={mobileLinkStyles} onClick={toggleMenu}>
-                                    All Groups
-                                </NavLink>
-                                <NavLink to="/events" className={mobileLinkStyles} onClick={toggleMenu}>
-                                    Events
-                                </NavLink>
-                                <NavLink to="/about" className={mobileLinkStyles} onClick={toggleMenu}>
-                                    About Us
-                                </NavLink>
-                                <NavLink to="/terms" className={mobileLinkStyles} onClick={toggleMenu}>
-                                    Terms of Service
-                                </NavLink>
-                            </div>
-                        )}
+                        <ul tabIndex={0} className="dropdown-content menu bg-base-100 border border-base-300 rounded-box w-56 mt-2 shadow-lg">
+                            {[['/', 'Home'], ...LINKS, ['/about', 'About us']].map(([to, label]) => (
+                                <li key={to}>
+                                    <NavLink to={to} end className={navStyle} onClick={closeMenu}>{label}</NavLink>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
-                </div>
-
-                <div className="navbar-center hidden xl:flex">
-                    <ul className="menu menu-horizontal text-base font-medium px-1">
-                        <li>
-                            <NavLink
-                                to="/"
-                                className={navLinkStyles}
-                            >
-                                Home
-                            </NavLink>
-                        </li>
-                        <li>
-                            <NavLink
-                                to="/groups"
-                                className={navLinkStyles}
-                            >
-                                All Groups
-                            </NavLink>
-                        </li>
-                        <li>
-                            <NavLink
-                                to="/events"
-                                className={navLinkStyles}
-                            >
-                                Events
-                            </NavLink>
-                        </li>
-                        <li>
-                            <NavLink
-                                to="/about"
-                                className={navLinkStyles}
-                            >
-                                About Us
-                            </NavLink>
-                        </li>
-                        <li>
-                            <NavLink
-                                to="/terms"
-                                className={navLinkStyles}
-                            >
-                                Terms of Service
-                            </NavLink>
-                        </li>
+                    <Link to="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
+                        <img src={logo} alt="" className="size-8" />
+                        <span className="max-sm:sr-only">HobbyHub</span>
+                    </Link>
+                    <ul className="menu menu-horizontal gap-1 px-0 max-lg:hidden">
+                        {LINKS.map(([to, label]) => (
+                            <li key={to}>
+                                <NavLink to={to} className={navStyle}>{label}</NavLink>
+                            </li>
+                        ))}
                     </ul>
                 </div>
 
-                <div className="navbar-end">
-                    <button
-                        className="btn btn-ghost btn-circle mr-2"
-                        onClick={toggleTheme}
-                        aria-label="Toggle Theme"
-                    >
-                        {theme === 'light' ? (
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                            </svg>
-                        ) : (
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                            </svg>
-                        )}
+                <div className="navbar-end gap-1 sm:gap-2">
+                    <button type="button" className="btn btn-ghost btn-circle" onClick={toggleTheme} aria-label="Toggle theme">
+                        {theme === 'light' ? <FaMoon aria-hidden="true" /> : <FaSun aria-hidden="true" />}
                     </button>
 
                     {user ? (
                         <>
-                            <NotificationBell />
-                            <Link to="/dashboard">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="mr-5 text-sm md:text-base"
-                                >
-                                    Dashboard
-                                </Button>
-                            </Link>
-                            <div
-                                className="relative"
-                                ref={profileRef}
-                                onMouseEnter={handleProfileMouseEnter}
-                                onMouseLeave={handleProfileMouseLeave}
-                            >
-                                <button
-                                    className="flex items-center focus:outline-none cursor-pointer"
-                                    aria-label="User menu"
-                                >
-                                    <div className="avatar">
-                                        <div className="w-8 rounded-full ring ring-base-content ring-offset-base-100 ring-offset-2">
-                                            {user.photoURL ? (
-                                                <img
-                                                    src={user.photoURL}
-                                                    alt={user.displayName || "User"}
-                                                    className="object-cover"
-                                                />
-                                            ) : (
-                                                <div className="bg-base-300 text-base-content flex items-center justify-center h-full text-lg font-medium">
-                                                    {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </button>
-
-                                {isProfileOpen && (
-                                    <div
-                                        className="absolute right-0 mt-2 w-48 bg-base-100 rounded-md shadow-lg overflow-hidden z-20"
-                                        onMouseEnter={handleProfileMouseEnter}
-                                        onMouseLeave={handleProfileMouseLeave}
-                                    >
-                                        <div className="px-4 py-3 text-sm text-base-content border-b border-base-300">
-                                            <div className="font-medium">{user.displayName || 'User'}</div>
-                                            <div className="text-xs truncate">{user.email}</div>
-                                        </div>
-                                        <button
-                                            onClick={handleLogout}
-                                            className="flex items-center w-full px-4 py-2 text-sm text-left hover:bg-base-200 cursor-pointer"
-                                        >
-                                            <FaSignOutAlt className="mr-2" /> Sign out
+                            <div className="max-md:hidden">
+                                <NotificationBell />
+                            </div>
+                            <Link to="/dashboard" className="btn btn-ghost max-sm:hidden">Dashboard</Link>
+                            <div className="dropdown dropdown-end">
+                                <div tabIndex={0} role="button" className="btn btn-ghost btn-circle" aria-label="User menu">
+                                    <Avatar name={user.displayName || 'U'} photo={user.photoURL} size="w-9 h-9" />
+                                </div>
+                                <ul tabIndex={0} className="dropdown-content menu bg-base-100 border border-base-300 rounded-box w-56 mt-2 shadow-lg">
+                                    <li className="menu-title">
+                                        <span className="block text-base-content">{user.displayName || 'User'}</span>
+                                        <span className="block truncate font-normal">{user.email}</span>
+                                    </li>
+                                    <li><Link to="/dashboard" onClick={closeMenu}>Dashboard</Link></li>
+                                    <li>
+                                        <button type="button" onClick={() => { closeMenu(); signOut(); }}>
+                                            <FaSignOutAlt aria-hidden="true" /> Sign out
                                         </button>
-                                    </div>
-                                )}
+                                    </li>
+                                </ul>
                             </div>
                         </>
                     ) : (
                         <>
-                            <NavLink to="/login">
-                                <Button
-                                    variant='outline'
-                                    size='md'
-                                    className='mr-2 text-sm md:text-base'
-                                >
-                                    Login
-                                </Button>
-                            </NavLink>
-                            <NavLink to="/register">
-                                <Button
-                                    variant="primary"
-                                    size='md'
-                                    className='text-sm md:text-base'
-                                >
-                                    Register
-                                </Button>
-                            </NavLink>
+                            <Link to="/login" className="btn btn-ghost">Log in</Link>
+                            <Link to="/register" className="btn btn-primary">Join free</Link>
                         </>
                     )}
                 </div>
             </div>
-
-            {isMenuOpen && (
-                <div
-                    className="fixed inset-0 z-40 bg-transparent xl:hidden"
-                    onClick={toggleMenu}
-                    aria-hidden="true"
-                />
-            )}
-        </div>
+        </header>
     );
 };
 

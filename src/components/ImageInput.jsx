@@ -43,9 +43,9 @@ const ImageInput = ({ kind, value, onChange, onBusyChange, disabled, className, 
                 disabled={disabled || busy}
                 onChange={handleFile}
             />
-            {busy && <p role="status" className="text-sm">Uploading...</p>}
+            {busy && <p role="status" className="text-sm text-base-content/70">Uploading...</p>}
             {error && <p role="alert" className="text-sm text-error">{error}</p>}
-            {value && <img src={value} alt="Selected" className="h-24 rounded-md object-cover" />}
+            {value && <img src={value} alt="Selected" className="h-24 rounded-box border border-base-300 object-cover" />}
         </div>
     );
 };

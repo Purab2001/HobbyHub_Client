@@ -26,7 +26,7 @@ beforeEach(() => Object.assign(state, { user: { uid: 'ben' }, role: null }));
 
 it('lets a signed-in visitor join', async () => {
     show();
-    await userEvent.click(screen.getByRole('button', { name: 'Join Group' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Join group' }));
     expect(state.join).toHaveBeenCalled();
 });
 
@@ -50,5 +50,5 @@ it.each([
 it('lets members leave, even when the group is full', () => {
     state.role = 'member';
     show({ memberCount: 3 });
-    expect(screen.getByRole('button', { name: 'Leave Group' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Leave group' })).toBeInTheDocument();
 });

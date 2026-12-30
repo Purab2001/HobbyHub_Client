@@ -24,7 +24,7 @@ const RsvpPanel = ({ event }) => {
 
     if (!user) {
         return (
-            <Link to="/login" state={{ from: location }} className="btn btn-neutral shadow-none">
+            <Link to="/login" state={{ from: location }} className="btn btn-primary btn-lg w-full">
                 Sign in to RSVP
             </Link>
         );
@@ -40,9 +40,9 @@ const RsvpPanel = ({ event }) => {
 
     if (status) {
         return (
-            <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-col items-center gap-3 w-full">
                 <Status>{status === 'going' ? "You're going" : "You're on the waiting list"}</Status>
-                <Button variant="outline" disabled={setRsvp.isPending} onClick={() => change(false, 'Your reply was removed')}>
+                <Button variant="outline" className="w-full" disabled={setRsvp.isPending} onClick={() => change(false, 'Your reply was removed')}>
                     {status === 'going' ? "Can't make it" : 'Leave waiting list'}
                 </Button>
             </div>
@@ -51,14 +51,14 @@ const RsvpPanel = ({ event }) => {
 
     if (!role) {
         return (
-            <Link to={`/groups/${event.groupId}`} className="btn btn-neutral shadow-none">
+            <Link to={`/groups/${event.groupId}`} className="btn btn-primary btn-lg w-full">
                 Join the group to RSVP
             </Link>
         );
     }
 
     return (
-        <Button size="lg" disabled={setRsvp.isPending} onClick={() => change(true, "You're going")}>
+        <Button size="lg" className="w-full" disabled={setRsvp.isPending} onClick={() => change(true, "You're going")}>
             {full ? 'Join waiting list' : "I'm going"}
         </Button>
     );

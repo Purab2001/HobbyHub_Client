@@ -1,7 +1,43 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&display=swap');
 @import "tailwindcss";
-@plugin "daisyui";
+@plugin "daisyui" {
+    themes: false;
+}
+@plugin "daisyui/theme" {
+    name: "light"; default: true; color-scheme: light;
+    --color-base-100: #ffffff; --color-base-200: #f5f6f9; --color-base-300: #d9dbe1; --color-base-content: #101114;
+    --color-primary: #2236d0; --color-primary-content: #ffffff;
+    --color-secondary: #101114; --color-secondary-content: #ffffff;
+    --color-accent: #2236d0; --color-accent-content: #ffffff;
+    --color-neutral: #101114; --color-neutral-content: #ffffff;
+    --color-info: #1f6fb2; --color-info-content: #ffffff;
+    --color-success: #19713f; --color-success-content: #ffffff;
+    --color-warning: #8a5200; --color-warning-content: #ffffff;
+    --color-error: #b3261e; --color-error-content: #ffffff;
+    --radius-selector: 0.25rem; --radius-field: 0.25rem; --radius-box: 0.25rem;
+    --size-selector: 0.25rem; --size-field: 0.25rem; --border: 1px; --depth: 0; --noise: 0;
+}
+@plugin "daisyui/theme" {
+    name: "dark"; default: false; color-scheme: dark;
+    --color-base-100: #121318; --color-base-200: #1a1c23; --color-base-300: #2e313b; --color-base-content: #eceef3;
+    --color-primary: #8b9bff; --color-primary-content: #0b0d1f;
+    --color-secondary: #08090c; --color-secondary-content: #eceef3;
+    --color-accent: #8b9bff; --color-accent-content: #0b0d1f;
+    --color-neutral: #08090c; --color-neutral-content: #eceef3;
+    --color-info: #1f6fb2; --color-info-content: #ffffff;
+    --color-success: #19713f; --color-success-content: #ffffff;
+    --color-warning: #8a5200; --color-warning-content: #ffffff;
+    --color-error: #d0453c; --color-error-content: #ffffff;
+    --radius-selector: 0.25rem; --radius-field: 0.25rem; --radius-box: 0.25rem;
+    --size-selector: 0.25rem; --size-field: 0.25rem; --border: 1px; --depth: 0; --noise: 0;
+}
 
 body {
-    font-family: "Inter", sans-serif;
+    font-family: "Schibsted Grotesk", sans-serif;
+}
+
+/* Toasts follow the site theme. */
+:root {
+    --toastify-color-light: var(--color-base-100);
+    --toastify-text-color-light: var(--color-base-content);
 }

@@ -10,7 +10,6 @@ import GroupDetails from '../pages/GroupDetails';
 import MyGroups from '../pages/MyGroups';
 import PrivateRoute from '../context/PrivateRoute';
 import AboutUs from '../pages/AboutUs';
-import Terms from '../pages/Terms';
 import Profile from '../pages/Profile';
 import Events from '../pages/Events';
 import EventDetails from '../pages/EventDetails';
@@ -65,7 +64,7 @@ const router = createBrowserRouter([
             },
             {
                 path: '/terms',
-                Component: Terms
+                element: <InfoPage page="terms" />
             },
             {
                 path: '/help',

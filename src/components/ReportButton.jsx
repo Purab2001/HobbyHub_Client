@@ -43,7 +43,7 @@ const ReportButton = ({ targetType, targetId, className = 'link text-xs opacity-
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
             />
-            <button className="btn btn-sm btn-neutral shadow-none" disabled={report.isPending}>Send</button>
+            <button className="btn btn-sm btn-neutral" disabled={report.isPending}>Send</button>
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => setOpen(false)}>Cancel</button>
         </form>
     );

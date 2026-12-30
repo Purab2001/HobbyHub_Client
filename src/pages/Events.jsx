@@ -1,10 +1,10 @@
-import React, { lazy, Suspense, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'react-toastify';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import ErrorMessage from '../ui/ErrorMessage';
 import Button from '../ui/Button';
-import EventCard from '../components/events/EventCard';
+import Agenda from '../components/events/Agenda';
 import Pagination from '../components/groups/Pagination';
 import { useEvents } from '../hooks/useEvents';
 import { CATEGORIES } from '../constants/categories';
@@ -57,10 +57,20 @@ const Events = () => {
         );
     };
 
+    // "Near me" on the home page asks for the position once, on arrival.
+    const location = useLocation();
+    const navigate = useNavigate();
+    useEffect(() => {
+        if (!location.state?.nearMe) return;
+        navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+        findMe();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [location.state]);
+
     return (
-        <section className="bg-base-200 min-h-[calc(100vh-65px)]">
-            <div className="container mx-auto px-6 py-12">
-                <h1 className="text-3xl font-bold mb-6">Upcoming events</h1>
+        <section className="min-h-[calc(100vh-65px)]">
+            <div className="max-w-5xl mx-auto px-4 lg:px-12 py-10">
+                <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-6">Upcoming events</h1>
 
                 <div className="flex flex-wrap items-end gap-3 mb-8">
                     <label className="text-sm">
@@ -97,7 +107,7 @@ const Events = () => {
                         {['list', 'map'].map((option) => (
                             <button
                                 key={option}
-                                className={`btn join-item shadow-none capitalize ${view === option ? 'btn-neutral' : ''}`}
+                                className={`btn join-item capitalize ${view === option ? 'btn-neutral' : ''}`}
                                 aria-pressed={view === option}
                                 onClick={() => set({ view: option === 'map' ? 'map' : '' })}
                             >
@@ -119,9 +129,7 @@ const Events = () => {
                     </Suspense>
                 ) : (
                     <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {data.items.map((event) => <EventCard key={event._id} event={event} />)}
-                        </div>
+                        <Agenda events={data.items} />
                         <Pagination page={data.page} totalPages={data.totalPages} onChange={(page) => set({ page: String(page) })} />
                     </>
                 )}

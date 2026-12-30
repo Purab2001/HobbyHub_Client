@@ -1,21 +1,22 @@
 import React from 'react';
+import { Link, NavLink } from 'react-router';
 
 const PAGES = {
     help: {
-        title: 'Help Center',
+        title: 'Help center',
         sections: [
-            ['How do I find a group?', 'Open All Groups, then search by name or place, or pick a category.'],
-            ['How do I create a group?', 'Sign in, open your dashboard and choose Create Groups. Your group is public as soon as you save it.'],
-            ['How do I join or leave a group?', 'Open the group and choose Join Group. You can leave from the same page.'],
-            ['How do I change or delete my group?', 'Go to My Groups in your dashboard. Only the group owner can change or delete it.'],
+            ['How do I find a group?', 'Open Groups, then search by name or place, or pick a category.'],
+            ['How do I create a group?', 'Choose Start a group and sign in. Your group is public as soon as you save it.'],
+            ['How do I join or leave a group?', 'Open the group and choose Join group. You can leave from the same page.'],
+            ['How do I change or delete my group?', 'Go to My groups in your dashboard. Only the group owner can change or delete it.'],
             ['How do I RSVP to an event?', 'Join the group, open the event and choose I\u2019m going. When it is full you can join the waiting list and will be told if a place opens.'],
             ['Who can create events?', 'The group owner and moderators, from the Events tab of the group.'],
             ['Who can manage members?', 'The owner can appoint moderators, remove members and transfer ownership. Moderators can remove members. Open the Members tab of your group.'],
-            ['Why is a group I created missing?', 'If you made it some time ago, verify your email address from My Groups to get it back.'],
+            ['Why is a group I created missing?', 'If you made it some time ago, verify your email address from My groups to get it back.'],
         ],
     },
     guidelines: {
-        title: 'Community Guidelines',
+        title: 'Community guidelines',
         sections: [
             ['Be kind', 'Treat people with respect. Harassment, hate speech and discrimination are not allowed.'],
             ['Be honest', 'Describe your group accurately and keep its details up to date.'],
@@ -24,7 +25,7 @@ const PAGES = {
         ],
     },
     privacy: {
-        title: 'Privacy Policy',
+        title: 'Privacy policy',
         sections: [
             ['What we store', 'Your name, email address, profile photo, any bio, city and interests you add, the groups you create or join, your event replies, chat messages and reports.'],
             ['What other people see', 'Anyone can see your name, photo, bio, city, interests and groups on your profile, in member lists and in lists of who is coming to an event. Chat messages are visible to members of that group. We do not show your email address to other users.'],
@@ -34,22 +35,83 @@ const PAGES = {
             ['On your device', 'Your browser remembers your theme and keeps you signed in. We do not use advertising trackers.'],
         ],
     },
+    terms: {
+        title: 'Terms of service',
+        note: 'Last updated: June 26, 2025',
+        intro: 'By using HobbyHub, you agree to these terms. They keep our groups safe, inclusive and enjoyable for everyone.',
+        sections: [
+            ['Community guidelines', [
+                'Be respectful and courteous to all members.',
+                'Embrace diversity and foster an inclusive environment.',
+                'Help create a safe space for sharing hobbies and interests.',
+            ]],
+            ['Group management', [
+                'Group creators and leaders are responsible for maintaining a positive group culture.',
+                'Events and activities must comply with local laws and platform policies.',
+                'Promote collaboration and constructive feedback within your group.',
+            ]],
+            ['User conduct', [
+                'No harassment, hate speech, or discrimination of any kind.',
+                'Do not spam, advertise, or solicit in groups or messages.',
+                "Report inappropriate behavior using the platform's reporting tools.",
+            ]],
+            ['Content and privacy', [
+                'Share only content you have the rights to post.',
+                'Respect the privacy of other members. Do not share personal information without consent.',
+                'All user data is handled according to our privacy policy.',
+            ]],
+            ['Account and security', [
+                'Keep your account information secure and do not share your password.',
+                'Notify us immediately of any unauthorized account activity.',
+                'Accounts may be suspended or terminated for violations of these terms.',
+            ]],
+            ['Platform usage', [
+                'Use HobbyHub for its intended purpose: connecting through hobbies and interests.',
+                'Do not attempt to disrupt or misuse the platform or its services.',
+                'We reserve the right to update these terms as needed. Continued use constitutes acceptance of any changes.',
+            ]],
+        ],
+    },
 };
 
 const InfoPage = ({ page }) => {
-    const { title, sections } = PAGES[page];
+    const { title, note, intro, sections } = PAGES[page];
     return (
-        <section className="bg-base-100 min-h-[calc(100vh-65px)] px-6 py-16">
-            <div className="max-w-3xl mx-auto">
-                <h1 className="text-3xl md:text-4xl font-bold mb-8">{title}</h1>
-                {sections.map(([heading, text]) => (
-                    <div key={heading} className="mb-6">
-                        <h2 className="text-xl font-semibold mb-2">{heading}</h2>
-                        <p className="opacity-80">{text}</p>
-                    </div>
-                ))}
-            </div>
-        </section>
+        <div className="min-h-[calc(100vh-65px)] max-w-6xl mx-auto px-4 lg:px-12 py-10 grid lg:grid-cols-[14rem_minmax(0,1fr)] gap-x-12 gap-y-8 content-start">
+            <nav aria-label="Help and policies">
+                <ul className="menu menu-horizontal lg:menu-vertical gap-1 p-0 w-full lg:sticky lg:top-24">
+                    {Object.entries(PAGES).map(([key, item]) => (
+                        <li key={key}>
+                            <NavLink to={`/${key}`} className={({ isActive }) => (isActive ? 'menu-active' : '')}>{item.title}</NavLink>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+            <article className="max-w-3xl">
+                <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">{title}</h1>
+                {note && <p className="text-sm text-base-content/70 mt-2">{note}</p>}
+                {intro && <p className="text-lg text-base-content/80 mt-4">{intro}</p>}
+                <div className="border-t-2 border-base-content mt-6">
+                    {sections.map(([heading, body]) => (
+                        <section key={heading} className="border-b border-base-300 py-5">
+                            <h2 className="text-lg font-bold mb-1">{heading}</h2>
+                            {Array.isArray(body) ? (
+                                <ul className="list-disc pl-5 space-y-1 text-base-content/80">
+                                    {body.map((item) => <li key={item}>{item}</li>)}
+                                </ul>
+                            ) : (
+                                <p className="text-base-content/80">{body}</p>
+                            )}
+                        </section>
+                    ))}
+                </div>
+                {page !== 'help' && (
+                    <p className="text-base-content/70 mt-6">
+                        Have a question? See the <Link to="/help" className="link link-primary">help center</Link>.
+                    </p>
+                )}
+            </article>
+        </div>
     );
 };
 

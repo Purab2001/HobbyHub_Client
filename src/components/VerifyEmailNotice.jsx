@@ -33,10 +33,10 @@ const VerifyEmailNotice = () => {
         });
 
     return (
-        <div className="flex flex-col sm:flex-row items-center gap-4 p-4 mb-6 bg-base-200 rounded-lg">
-            <p className="flex-1">Missing a group you made earlier? Verify your email address to get it back.</p>
+        <div className="flex flex-wrap items-center gap-4 p-4 mb-10 bg-base-200 border border-base-300 rounded-box">
+            <p className="grow basis-64">Missing a group you made earlier? Verify your email address to get it back.</p>
             <div className="flex shrink-0 gap-2">
-                <button className="btn btn-sm" disabled={busy} onClick={handleSend}>Send link</button>
+                <button className="btn btn-sm btn-neutral" disabled={busy} onClick={handleSend}>Send link</button>
                 <button className="btn btn-sm btn-ghost" disabled={busy} onClick={handleCheck}>I've verified</button>
             </div>
         </div>

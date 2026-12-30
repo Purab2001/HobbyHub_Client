@@ -9,15 +9,15 @@ const Pagination = ({ page, totalPages, onChange }) => {
     );
 
     return (
-        <nav className="flex justify-center gap-2 mt-10" aria-label="Pages">
-            <button className="btn btn-sm" aria-label="Previous page" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+        <nav className="flex flex-wrap justify-center gap-2 mt-10" aria-label="Pages">
+            <button className="btn" aria-label="Previous page" disabled={page <= 1} onClick={() => onChange(page - 1)}>
                 &lt;
             </button>
             {pages.map((n, i) => (
                 <React.Fragment key={n}>
-                    {i > 0 && n - pages[i - 1] > 1 && <span className="self-end px-1">…</span>}
+                    {i > 0 && n - pages[i - 1] > 1 && <span className="self-center px-1">…</span>}
                     <button
-                        className={`btn btn-sm ${n === page ? 'btn-neutral' : ''}`}
+                        className={`btn ${n === page ? 'btn-neutral' : ''}`}
                         aria-label={`Page ${n}`}
                         aria-current={n === page ? 'page' : undefined}
                         onClick={() => onChange(n)}
@@ -26,7 +26,7 @@ const Pagination = ({ page, totalPages, onChange }) => {
                     </button>
                 </React.Fragment>
             ))}
-            <button className="btn btn-sm" aria-label="Next page" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
+            <button className="btn" aria-label="Next page" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
                 &gt;
             </button>
         </nav>

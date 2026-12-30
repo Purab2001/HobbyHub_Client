@@ -17,3 +17,17 @@ export const eventTime = (event) => {
 };
 
 export const isOver = (event, now = new Date()) => new Date(event.endsAt) <= now;
+
+export const clockTime = (event) => event.localStart.slice(11, 16);
+
+export const agendaDay = (event) => format(event.localStart, { weekday: 'long', month: 'long', day: 'numeric' });
+
+// Keeps the order the events arrive in: soonest first, or latest first for past ones.
+export const groupByDay = (events) => {
+    const days = new Map();
+    for (const event of events) {
+        const day = event.localStart.slice(0, 10);
+        days.set(day, [...(days.get(day) || []), event]);
+    }
+    return [...days];
+};

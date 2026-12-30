@@ -1,64 +1,33 @@
 import React from 'react';
-// eslint-disable-next-line no-unused-vars
-import { motion } from 'framer-motion';
 import { Link } from 'react-router';
-import Button from '../ui/Button';
-import LoadingSpinner from '../ui/LoadingSpinner';
 import ErrorMessage from '../ui/ErrorMessage';
+import SectionHeading from '../ui/SectionHeading';
 import GroupCard from './groups/GroupCard';
 import { useGroups } from '../hooks/useGroups';
 
 const FeaturedGroups = () => {
     const { data, isPending, error, refetch } = useGroups({ limit: 6 });
 
-    if (isPending) return <LoadingSpinner />;
-    if (error) return <ErrorMessage error={error} onRetry={refetch} />;
-
-    const featuredGroups = data.items;
-
     return (
-        <motion.section
-            className="py-16 bg-base-200"
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.8 }}
-        >
-            <div className="px-6 md:px-12 lg:px-24 container mx-auto">
-                <div className="text-center mb-10">
-                    <h2 className="text-3xl md:text-4xl font-bold mb-2">Featured Hobby Groups</h2>
-                    <p className="text-lg opacity-70">
-                        The newest groups on HobbyHub. Find people who share your passion.
-                    </p>
+        <section className="bg-base-200 px-4 lg:px-12 py-14">
+            <SectionHeading title="Featured hobby groups" note="The newest groups on HobbyHub" />
+            {isPending ? (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-label="Loading groups">
+                    {[1, 2, 3].map((n) => <div key={n} className="skeleton h-80" />)}
                 </div>
-
-                {featuredGroups.length === 0 ? (
-                    <div className="text-center py-10">
-                        <p>No featured groups available at the moment.</p>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {featuredGroups.map(group => (
-                            <motion.div
-                                key={group._id}
-                                initial={{ opacity: 0, y: 50 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, amount: 0.3 }}
-                                transition={{ duration: 0.5, delay: 0.2 }}
-                            >
-                                <GroupCard group={group} />
-                            </motion.div>
-                        ))}
-                    </div>
-                )}
-
-                <div className="flex justify-center mt-12">
-                    <Link to="/groups">
-                        <Button variant="primary" size='lg'>View All Groups</Button>
-                    </Link>
+            ) : error ? (
+                <ErrorMessage error={error} onRetry={refetch} />
+            ) : data.items.length === 0 ? (
+                <p className="py-10 text-center text-base-content/70">No groups yet.</p>
+            ) : (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {data.items.map((group) => <GroupCard key={group._id} group={group} />)}
                 </div>
+            )}
+            <div className="text-center mt-8">
+                <Link to="/groups" className="btn btn-outline btn-primary">View all groups</Link>
             </div>
-        </motion.section>
+        </section>
     );
 };
 

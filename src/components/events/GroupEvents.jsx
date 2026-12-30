@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
 import Button from '../../ui/Button';
 import ErrorMessage from '../../ui/ErrorMessage';
-import EventCard from './EventCard';
+import Agenda from './Agenda';
 import EventForm from './EventForm';
 import { useCreateEvent, useGroupEvents } from '../../hooks/useEvents';
 import { useMembership } from '../../hooks/useMembership';
@@ -31,7 +31,7 @@ const GroupEvents = ({ groupId }) => {
                     {['upcoming', 'past'].map((option) => (
                         <button
                             key={option}
-                            className={`btn btn-sm join-item shadow-none capitalize ${when === option ? 'btn-neutral' : ''}`}
+                            className={`btn btn-sm join-item capitalize ${when === option ? 'btn-neutral' : ''}`}
                             aria-pressed={when === option}
                             onClick={() => setWhen(option)}
                         >
@@ -50,9 +50,7 @@ const GroupEvents = ({ groupId }) => {
             ) : data.items.length === 0 ? (
                 <p className="text-center py-8 opacity-70">No {when} events.</p>
             ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {data.items.map((event) => <EventCard key={event._id} event={event} />)}
-                </div>
+                <Agenda events={data.items} showGroup={false} />
             )}
         </>
     );

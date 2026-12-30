@@ -1,19 +1,9 @@
 import React from 'react';
-import Lottie from 'lottie-react';
-import loadingAnimation from '../assets/loading-animation.json';
 
-const LoadingSpinner = () => {
-    return (
-        <div className='min-h-screen flex items-center justify-center'>
-            <div className="w-52 h-52">
-                <Lottie 
-                    animationData={loadingAnimation} 
-                    loop={true}
-                    autoplay={true}
-                />
-            </div>
-        </div>
-    );
-};
+const LoadingSpinner = () => (
+    <div className="min-h-[50vh] flex items-center justify-center" role="status" aria-label="Loading">
+        <span className="loading loading-spinner loading-lg text-primary" />
+    </div>
+);
 
 export default LoadingSpinner;

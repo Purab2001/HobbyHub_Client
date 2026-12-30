@@ -1,117 +1,47 @@
-import React from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
-import { FaHome, FaPlus, FaLayerGroup, FaUserEdit, FaThList } from 'react-icons/fa'
-import logo from '/logo.svg'
+import React from 'react';
+import { NavLink, Outlet } from 'react-router';
+import { FaHome, FaLayerGroup, FaPlus, FaSearch, FaUserEdit } from 'react-icons/fa';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
+import Dock from '../components/Dock';
+import ScrollToTop from '../ui/ScrollToTop';
 
-const DashboardLayout = () => {
-  return (
-    <div className="drawer lg:drawer-open">
-      <input id="dashboard-drawer" type="checkbox" className="drawer-toggle" />
-      <div className="drawer-content flex flex-col">
-        {/* Mobile Navbar */}
-        <div className="navbar bg-base-300 w-full lg:hidden">
-          <div className="flex-none">
-            <label htmlFor="dashboard-drawer" aria-label="open sidebar" className="btn btn-square btn-ghost">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                className="inline-block h-6 w-6 stroke-current"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 6h16M4 12h16M4 18h16"
-                ></path>
-              </svg>
-            </label>
-          </div>
-          <div className="mx-2 flex-1 px-2">Dashboard</div>
+const LINKS = [
+    ['/dashboard', 'Overview', <FaHome aria-hidden="true" />],
+    ['/dashboard/my-groups', 'My groups', <FaLayerGroup aria-hidden="true" />],
+    ['/dashboard/all-groups', 'Browse groups', <FaSearch aria-hidden="true" />],
+    ['/dashboard/create-groups', 'Start a group', <FaPlus aria-hidden="true" />],
+    ['/dashboard/update-profile', 'Edit profile', <FaUserEdit aria-hidden="true" />],
+];
+
+const DashboardLayout = () => (
+    // The bottom padding keeps the footer clear of the phone dock.
+    <div className="max-md:pb-16">
+        <ScrollToTop />
+        <Navbar />
+        <div className="min-h-[calc(100vh-65px)] max-w-7xl mx-auto px-4 lg:px-12 py-6 lg:py-10 grid lg:grid-cols-[14rem_minmax(0,1fr)] gap-x-12 gap-y-6 content-start">
+            <nav aria-label="Dashboard">
+                <ul className="menu menu-horizontal lg:menu-vertical gap-1 p-0 lg:w-full lg:sticky lg:top-24">
+                    {LINKS.map(([to, label, icon]) => (
+                        <li key={to}>
+                            <NavLink
+                                to={to}
+                                end
+                                className={({ isActive }) => `whitespace-nowrap ${isActive ? 'menu-active font-semibold' : ''}`}
+                            >
+                                {icon} {label}
+                            </NavLink>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+            <main className="min-w-0">
+                <Outlet />
+            </main>
         </div>
-        {/* Page content here */}
-        <Outlet />
-      </div>
-      <div className="drawer-side">
-        <label htmlFor="dashboard-drawer" aria-label="close sidebar" className="drawer-overlay"></label>
-        <ul className="menu bg-base-200 text-base-content min-h-full w-80 p-4 space-y-2">
-          {/* Sidebar content here */}
-          <div className="w-10 h-10 mb-8 flex items-center">
-            <Link to="/" className="flex items-center">
-              <img src={logo} alt="HobbyHub" className="w-10 h-10" />
-              <span className="ml-2 font-bold text-lg">HobbyHub</span>
-            </Link>
-          </div>
-          <li>
-            <NavLink
-              to="/dashboard"
-              className={({ isActive }) =>
-                isActive
-                  ? 'active bg-black text-white font-bold'
-                  : undefined
-              }
-              end
-            >
-              <FaHome className="inline mr-2" />
-              Home
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
-              to="/dashboard/all-groups"
-              className={({ isActive }) =>
-                isActive
-                  ? 'active bg-black text-white font-bold'
-                  : undefined
-              }
-            >
-              <FaThList className="inline mr-2" />
-              All Groups
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
-              to="/dashboard/create-groups"
-              className={({ isActive }) =>
-                isActive
-                  ? 'active bg-black text-white font-bold'
-                  : undefined
-              }
-            >
-              <FaPlus className="inline mr-2" />
-              Create Groups
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
-              to="/dashboard/my-groups"
-              className={({ isActive }) =>
-                isActive
-                  ? 'active bg-black text-white font-bold'
-                  : undefined
-              }
-            >
-              <FaLayerGroup className="inline mr-2" />
-              My Groups
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
-              to="/dashboard/update-profile"
-              className={({ isActive }) =>
-                isActive
-                  ? 'active bg-black text-white font-bold'
-                  : undefined
-              }
-            >
-              <FaUserEdit className="inline mr-2" />
-              Update Profile
-            </NavLink>
-          </li>
-        </ul>
-      </div>
+        <Footer />
+        <Dock />
     </div>
-  )
-}
+);
 
-export default DashboardLayout
+export default DashboardLayout;

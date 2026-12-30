@@ -41,7 +41,7 @@ const JoinPanel = ({ group }) => {
         return (
             <div className="flex flex-col items-center gap-3">
                 <Status>{role === 'moderator' ? "You're a moderator" : "You're a member"}</Status>
-                <Button variant="outline" onClick={handleLeave} disabled={leave.isPending}>Leave Group</Button>
+                <Button variant="outline" onClick={handleLeave} disabled={leave.isPending}>Leave group</Button>
             </div>
         );
     }
@@ -51,7 +51,7 @@ const JoinPanel = ({ group }) => {
 
     if (!user) {
         return (
-            <Link to="/login" state={{ from: location }} className="btn btn-neutral btn-lg shadow-none">
+            <Link to="/login" state={{ from: location }} className="btn btn-primary btn-lg">
                 Sign in to join
             </Link>
         );
@@ -65,7 +65,7 @@ const JoinPanel = ({ group }) => {
 
     return (
         <Button size="lg" onClick={handleJoin} disabled={join.isPending}>
-            {join.isPending ? 'Joining...' : 'Join Group'}
+            {join.isPending ? 'Joining...' : 'Join group'}
         </Button>
     );
 };
