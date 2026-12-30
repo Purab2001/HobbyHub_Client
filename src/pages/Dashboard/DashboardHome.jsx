@@ -9,8 +9,10 @@ import Agenda from '../../components/events/Agenda';
 import { useAuth } from '../../hooks/useAuth';
 import { useMyEvents } from '../../hooks/useEvents';
 import { useMyGroups } from '../../hooks/useGroups';
+import { useTitle } from '../../hooks/useTitle';
 
 const DashboardHome = () => {
+    useTitle('Dashboard');
     const { user } = useAuth();
     const { data, isPending, error, refetch } = useMyGroups();
     const events = useMyEvents();

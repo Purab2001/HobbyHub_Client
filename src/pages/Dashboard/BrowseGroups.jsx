@@ -9,10 +9,12 @@ import GroupList from '../../components/groups/GroupList';
 import Pagination from '../../components/groups/Pagination';
 import { useGroups } from '../../hooks/useGroups';
 import { useGroupFilters } from '../../hooks/useGroupFilters';
+import { useTitle } from '../../hooks/useTitle';
 
 const PAGE_SIZE = 15;
 
 const BrowseGroups = () => {
+    useTitle('Browse groups');
     const filters = useGroupFilters();
     const { search, category, page } = filters;
     const { data, isPending, error, refetch } = useGroups({ search, category, page, limit: PAGE_SIZE });

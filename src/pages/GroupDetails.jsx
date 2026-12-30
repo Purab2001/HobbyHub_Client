@@ -15,6 +15,7 @@ import { useRoom } from '../hooks/useRealtime';
 import GroupImage from '../components/groups/GroupImage';
 import { useGroup } from '../hooks/useGroups';
 import { formatDate } from '../lib/dates';
+import { useTitle } from '../hooks/useTitle';
 
 // The owner and moderators. The member list puts them first.
 const Organisers = ({ group }) => {
@@ -52,6 +53,7 @@ const GroupDetails = () => {
     const { data: group, isPending, error, refetch } = useGroup(id);
     const role = useMembership(id).data?.role;
     const upcoming = useGroupEvents(id, 'upcoming').data?.items;
+    useTitle(group?.groupName);
 
     if (isPending) return <LoadingSpinner />;
     if (error) return <ErrorMessage error={error} onRetry={error.status === 404 ? undefined : refetch} />;

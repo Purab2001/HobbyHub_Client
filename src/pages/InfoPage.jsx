@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router';
+import { useTitle } from '../hooks/useTitle';
 
 const PAGES = {
     help: {
@@ -76,6 +77,7 @@ const PAGES = {
 
 const InfoPage = ({ page }) => {
     const { title, note, intro, sections } = PAGES[page];
+    useTitle(title);
     return (
         <div className="min-h-[calc(100vh-65px)] max-w-6xl mx-auto px-4 lg:px-12 py-10 grid lg:grid-cols-[14rem_minmax(0,1fr)] gap-x-12 gap-y-8 content-start">
             <nav aria-label="Help and policies">

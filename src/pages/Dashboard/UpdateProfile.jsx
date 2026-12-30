@@ -12,6 +12,7 @@ import { CATEGORIES } from '../../constants/categories';
 import { useAuth } from '../../hooks/useAuth';
 import { useOwnProfile } from '../../hooks/useProfile';
 import { api } from '../../lib/api';
+import { useTitle } from '../../hooks/useTitle';
 
 const ProfileForm = ({ profile }) => {
     const { user, updateUserProfile } = useAuth();
@@ -85,6 +86,7 @@ const ProfileForm = ({ profile }) => {
 };
 
 const UpdateProfile = () => {
+    useTitle('Edit profile');
     const { data, isPending, error, refetch } = useOwnProfile();
 
     if (isPending) return <LoadingSpinner />;

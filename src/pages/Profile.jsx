@@ -8,11 +8,13 @@ import Avatar from '../components/Avatar';
 import GroupCard from '../components/groups/GroupCard';
 import { useProfile } from '../hooks/useProfile';
 import { useAuth } from '../hooks/useAuth';
+import { useTitle } from '../hooks/useTitle';
 
 const Profile = () => {
     const { uid } = useParams();
     const { user } = useAuth();
     const { data: person, isPending, error, refetch } = useProfile(uid);
+    useTitle(person?.name);
 
     if (isPending) return <LoadingSpinner />;
     if (error) return <ErrorMessage error={error} onRetry={error.status === 404 ? undefined : refetch} />;

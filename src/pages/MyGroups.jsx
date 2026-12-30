@@ -12,8 +12,10 @@ import GroupList from '../components/groups/GroupList';
 import UpdateModal from '../components/UpdateModal';
 import VerifyEmailNotice from '../components/VerifyEmailNotice';
 import { useDeleteGroup, useMyGroups } from '../hooks/useGroups';
+import { useTitle } from '../hooks/useTitle';
 
 const MyGroups = () => {
+    useTitle('My groups');
     const { data, isPending, error, refetch } = useMyGroups();
     const deleteGroup = useDeleteGroup();
     const [editing, setEditing] = useState(null);

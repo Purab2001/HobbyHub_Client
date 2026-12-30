@@ -1,10 +1,7 @@
-import Swal from 'sweetalert2';
-import withReactContent from 'sweetalert2-react-content';
 import React from 'react';
 
-const MySwal = withReactContent(Swal);
-
-const showAlert = ({
+// The dialog library is downloaded the first time a dialog is needed.
+const showAlert = async ({
     title,
     text = '',
     icon = 'success',
@@ -15,7 +12,11 @@ const showAlert = ({
     onConfirm,
     onCancel,
 }) => {
-    return MySwal.fire({
+    const [{ default: Swal }, { default: withReactContent }] = await Promise.all([
+        import('sweetalert2'),
+        import('sweetalert2-react-content'),
+    ]);
+    return withReactContent(Swal).fire({
         title: <span className="text-xl font-semibold">{title}</span>,
         html: <div className="mb-6">{text}</div>,
         icon,

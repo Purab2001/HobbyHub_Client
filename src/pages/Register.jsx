@@ -3,12 +3,14 @@ import AuthPage from '../components/auth/AuthPage';
 import PasswordField from '../components/auth/PasswordField';
 import Field from '../ui/Field';
 import { useAuth } from '../hooks/useAuth';
-import image from '../assets/slider2.jpg';
+import image from '../assets/slider2.webp';
+import { useTitle } from '../hooks/useTitle';
 
 const RULES = 'At least 6 characters, with an uppercase and a lowercase letter.';
 const isStrong = (password) => password.length >= 6 && /[A-Z]/.test(password) && /[a-z]/.test(password);
 
 const Register = () => {
+    useTitle('Create an account');
     const { createUser, updateUserProfile } = useAuth();
     const [values, setValues] = useState({ name: '', email: '', photo: '' });
     const [password, setPassword] = useState('');

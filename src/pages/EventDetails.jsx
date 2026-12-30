@@ -16,6 +16,7 @@ import RsvpPanel from '../components/events/RsvpPanel';
 import { useAttendees, useCancelEvent, useEvent, useRsvp, useUpdateEvent } from '../hooks/useEvents';
 import { eventDay, eventTime, isOver } from '../lib/eventDates';
 import { downloadIcs } from '../lib/ics';
+import { useTitle } from '../hooks/useTitle';
 
 const EventMap = lazy(() => import('../components/events/EventMap'));
 
@@ -55,6 +56,7 @@ const EventDetails = () => {
     const update = useUpdateEvent(id);
     const cancel = useCancelEvent(id);
     const [editing, setEditing] = useState(false);
+    useTitle(event?.title);
 
     if (isPending) return <LoadingSpinner />;
     if (error) return <ErrorMessage error={error} onRetry={error.status === 404 ? undefined : refetch} />;

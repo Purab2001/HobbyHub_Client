@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import GroupImage from './GroupImage';
-import fallback from '../../assets/HobbyCard.jpg';
+import fallback from '../../assets/HobbyCard.webp';
 
 const image = (src) => render(<GroupImage src={src} />).container.querySelector('img');
 

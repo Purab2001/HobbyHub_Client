@@ -5,9 +5,11 @@ import HowItWorks from '../components/HowItWorks';
 import PopularHobbies from '../components/PopularHobbies';
 import JoinNow from '../components/JoinNow';
 import FeaturedGroups from '../components/FeaturedGroups';
+import { useTitle } from '../hooks/useTitle';
 
 // The member quotes section (components/Comments.jsx) stays hidden until there are real quotes.
 const Home = () => {
+    useTitle();
     return (
         <div>
             <Header />

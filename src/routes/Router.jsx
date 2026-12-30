@@ -1,116 +1,60 @@
+import React from 'react';
 import { createBrowserRouter } from 'react-router';
 import MainLayout from '../layouts/MainLayout';
 import Home from '../pages/Home';
 import ErrorPage from '../pages/ErrorPage';
-import AllGroups from '../pages/AllGroups';
-import CreateGroups from '../pages/CreateGroups';
-import Login from '../pages/Login';
-import Register from '../pages/Register';
-import GroupDetails from '../pages/GroupDetails';
-import MyGroups from '../pages/MyGroups';
 import PrivateRoute from '../context/PrivateRoute';
-import AboutUs from '../pages/AboutUs';
-import Profile from '../pages/Profile';
-import Events from '../pages/Events';
-import EventDetails from '../pages/EventDetails';
-import InfoPage from '../pages/InfoPage';
-import DashboardLayout from '../layouts/DashboardLayout';
-// Dashboard pages
-import DashboardHome from '../pages/Dashboard/DashboardHome';
-import UpdateProfile from '../pages/Dashboard/UpdateProfile';
-import BrowseGroups from '../pages/Dashboard/BrowseGroups';
+import LoadingSpinner from '../ui/LoadingSpinner';
+
+// Each page is downloaded the first time someone opens it. Home is what most
+// visitors open first, so it comes with the app.
+const page = (load) => async () => ({ Component: (await load()).default });
+
+const infoPage = (name) => async () => {
+    const { default: InfoPage } = await import('../pages/InfoPage');
+    return { element: <InfoPage page={name} /> };
+};
 
 const router = createBrowserRouter([
     {
         path: '/',
         Component: MainLayout,
         errorElement: <ErrorPage />,
+        // Shown while the first page is still downloading.
+        HydrateFallback: LoadingSpinner,
         children: [
-            {
-                index: true,
-                Component: Home,
-            },
-            {
-                path: '/groups',
-                Component: AllGroups,
-            },
-            {
-                path: '/groups/:id',
-                Component: GroupDetails,
-            },
-            {
-                path: '/events',
-                Component: Events,
-            },
-            {
-                path: '/events/:id',
-                Component: EventDetails,
-            },
-            {
-                path: '/u/:uid',
-                Component: Profile,
-            },
-            {
-                path: '/login',
-                Component: Login,
-            },
-            {
-                path: '/register',
-                Component: Register,
-            },
-            {
-                path: '/about',
-                Component: AboutUs
-            },
-            {
-                path: '/terms',
-                element: <InfoPage page="terms" />
-            },
-            {
-                path: '/help',
-                element: <InfoPage page="help" />
-            },
-            {
-                path: '/guidelines',
-                element: <InfoPage page="guidelines" />
-            },
-            {
-                path: '/privacy',
-                element: <InfoPage page="privacy" />
-            },
-            {
-                path: '*',
-                element: <ErrorPage />
-            }
+            { index: true, Component: Home },
+            { path: '/groups', lazy: page(() => import('../pages/AllGroups')) },
+            { path: '/groups/:id', lazy: page(() => import('../pages/GroupDetails')) },
+            { path: '/events', lazy: page(() => import('../pages/Events')) },
+            { path: '/events/:id', lazy: page(() => import('../pages/EventDetails')) },
+            { path: '/u/:uid', lazy: page(() => import('../pages/Profile')) },
+            { path: '/login', lazy: page(() => import('../pages/Login')) },
+            { path: '/register', lazy: page(() => import('../pages/Register')) },
+            { path: '/about', lazy: page(() => import('../pages/AboutUs')) },
+            { path: '/terms', lazy: infoPage('terms') },
+            { path: '/help', lazy: infoPage('help') },
+            { path: '/guidelines', lazy: infoPage('guidelines') },
+            { path: '/privacy', lazy: infoPage('privacy') },
+            { path: '*', element: <ErrorPage /> },
         ],
     },
     {
         path: '/dashboard',
-        element: <PrivateRoute><DashboardLayout /></PrivateRoute>,
+        lazy: async () => {
+            const { default: DashboardLayout } = await import('../layouts/DashboardLayout');
+            return { element: <PrivateRoute><DashboardLayout /></PrivateRoute> };
+        },
         errorElement: <ErrorPage />,
+        HydrateFallback: LoadingSpinner,
         children: [
-            {
-                index: true,
-                Component: DashboardHome,
-            },
-            {
-                path: 'all-groups',
-                Component: BrowseGroups,
-            },
-            {
-                path: 'create-groups',
-                Component: CreateGroups,
-            },
-            {
-                path: 'my-groups',
-                Component: MyGroups,
-            },
-            {
-                path: 'update-profile',
-                Component: UpdateProfile,
-            },
-        ]
-    }
+            { index: true, lazy: page(() => import('../pages/Dashboard/DashboardHome')) },
+            { path: 'all-groups', lazy: page(() => import('../pages/Dashboard/BrowseGroups')) },
+            { path: 'create-groups', lazy: page(() => import('../pages/CreateGroups')) },
+            { path: 'my-groups', lazy: page(() => import('../pages/MyGroups')) },
+            { path: 'update-profile', lazy: page(() => import('../pages/Dashboard/UpdateProfile')) },
+        ],
+    },
 ]);
 
 export default router;

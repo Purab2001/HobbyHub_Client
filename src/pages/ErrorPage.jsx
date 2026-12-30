@@ -1,10 +1,12 @@
 import React from 'react';
 import { Link, useRouteError } from 'react-router';
+import { useTitle } from '../hooks/useTitle';
 
 // Shown for unknown addresses, and by the router when a page crashes.
 const ErrorPage = () => {
     const error = useRouteError();
     const missing = !error || error.status === 404;
+    useTitle(missing ? 'Page not found' : 'Something went wrong');
 
     return (
         <section className="min-h-[calc(100vh-65px)] bg-base-100 flex flex-col justify-center px-4 lg:px-12 py-16">

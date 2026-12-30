@@ -2,7 +2,8 @@ import React from 'react';
 import { Link } from 'react-router';
 import SectionHeading from '../ui/SectionHeading';
 import { useAuth } from '../hooks/useAuth';
-import image from '../assets/slider3.jpg';
+import image from '../assets/slider3.webp';
+import { useTitle } from '../hooks/useTitle';
 
 const VALUES = [
     ['Community', 'We foster genuine connections and support among hobbyists.'],
@@ -18,6 +19,7 @@ const FEATURES = [
 ];
 
 const AboutUs = () => {
+    useTitle('About');
     const { user } = useAuth();
 
     return (

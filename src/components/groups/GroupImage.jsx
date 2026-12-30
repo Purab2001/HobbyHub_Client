@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import fallback from '../../assets/HobbyCard.jpg';
+import fallback from '../../assets/HobbyCard.webp';
 
 // Old groups can hold a dead link, or text that is not a link at all.
 const GroupImage = ({ src, ...props }) => {

@@ -8,10 +8,12 @@ import Agenda from '../components/events/Agenda';
 import Pagination from '../components/groups/Pagination';
 import { useEvents } from '../hooks/useEvents';
 import { CATEGORIES } from '../constants/categories';
+import { useTitle } from '../hooks/useTitle';
 
 const EventMap = lazy(() => import('../components/events/EventMap'));
 
 const Events = () => {
+    useTitle('Upcoming events');
     const [params, setParams] = useSearchParams();
     // The visitor's position stays in memory only, never in the address bar.
     const [near, setNear] = useState(null);

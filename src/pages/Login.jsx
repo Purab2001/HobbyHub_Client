@@ -3,9 +3,11 @@ import AuthPage from '../components/auth/AuthPage';
 import PasswordField from '../components/auth/PasswordField';
 import Field from '../ui/Field';
 import { useAuth } from '../hooks/useAuth';
-import image from '../assets/slider1.jpg';
+import image from '../assets/slider1.webp';
+import { useTitle } from '../hooks/useTitle';
 
 const Login = () => {
+    useTitle('Log in');
     const { signIn } = useAuth();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');

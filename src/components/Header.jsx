@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import slider1 from '../assets/slider1.jpg';
-import slider2 from '../assets/slider2.jpg';
-import slider3 from '../assets/slider3.jpg';
+import slider1 from '../assets/slider1.webp';
+import slider2 from '../assets/slider2.webp';
+import slider3 from '../assets/slider3.webp';
 
 const SLIDES = [
     {

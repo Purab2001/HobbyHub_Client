@@ -4,8 +4,10 @@ import { toast } from 'react-toastify';
 import PageHeading from '../ui/PageHeading';
 import GroupForm from '../components/groups/GroupForm';
 import { useCreateGroup } from '../hooks/useGroups';
+import { useTitle } from '../hooks/useTitle';
 
 const CreateGroups = () => {
+    useTitle('Start a group');
     const navigate = useNavigate();
     const createGroup = useCreateGroup();
 
