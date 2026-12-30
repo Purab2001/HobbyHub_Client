@@ -4,8 +4,9 @@ import { ThemeContext } from '../context/ThemeContext';
 import logo from '/logo.svg';
 import Button from '../ui/Button';
 import { AuthContext } from '../context/AuthContext';
-import { FaSignOutAlt } from 'react-icons/fa';
+import { FaBars, FaSignOutAlt } from 'react-icons/fa';
 import showAlert from '../ui/Alert';
+import NotificationBell from './NotificationBell';
 
 const Navbar = () => {
     const { theme, toggleTheme } = useContext(ThemeContext);
@@ -97,18 +98,19 @@ const Navbar = () => {
                 <div className="navbar-start">
                     <div className="relative">
                         {/* Small screens: Button for mobile dropdown */}
-                        <div className="lg:hidden">
+                        <div className="xl:hidden">
                             <button
                                 className="flex items-center text-2xl font-bold normal-case cursor-pointer"
                                 onClick={toggleMenu}
                             >
+                                <FaBars className="mr-3 text-lg" aria-hidden="true" />
                                 <img src={logo} alt="logo" className='w-8 h-8 mr-2' />
                                 <span className="hidden md:inline">HobbyHub</span>
                             </button>
                         </div>
 
                         {/* Medium & Large screens: Link to home */}
-                        <div className="hidden lg:block">
+                        <div className="hidden xl:block">
                             <Link
                                 to="/"
                                 className="flex items-center text-2xl font-bold normal-case cursor-pointer"
@@ -120,12 +122,15 @@ const Navbar = () => {
 
                         {/* Mobile dropdown menu */}
                         {isMenuOpen && (
-                            <div className="absolute top-full left-0 mt-2 w-56 bg-base-100 shadow-lg rounded-md z-50 lg:hidden">
+                            <div className="absolute top-full left-0 mt-2 w-56 bg-base-100 shadow-lg rounded-md z-50 xl:hidden">
                                 <NavLink to="/" className={mobileLinkStyles} onClick={toggleMenu}>
                                     Home
                                 </NavLink>
                                 <NavLink to="/groups" className={mobileLinkStyles} onClick={toggleMenu}>
                                     All Groups
+                                </NavLink>
+                                <NavLink to="/events" className={mobileLinkStyles} onClick={toggleMenu}>
+                                    Events
                                 </NavLink>
                                 <NavLink to="/about" className={mobileLinkStyles} onClick={toggleMenu}>
                                     About Us
@@ -138,7 +143,7 @@ const Navbar = () => {
                     </div>
                 </div>
 
-                <div className="navbar-center hidden lg:flex">
+                <div className="navbar-center hidden xl:flex">
                     <ul className="menu menu-horizontal text-base font-medium px-1">
                         <li>
                             <NavLink
@@ -154,6 +159,14 @@ const Navbar = () => {
                                 className={navLinkStyles}
                             >
                                 All Groups
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink
+                                to="/events"
+                                className={navLinkStyles}
+                            >
+                                Events
                             </NavLink>
                         </li>
                         <li>
@@ -194,6 +207,7 @@ const Navbar = () => {
 
                     {user ? (
                         <>
+                            <NotificationBell />
                             <Link to="/dashboard">
                                 <Button
                                     variant="outline"
@@ -277,7 +291,7 @@ const Navbar = () => {
 
             {isMenuOpen && (
                 <div
-                    className="fixed inset-0 z-40 bg-transparent lg:hidden"
+                    className="fixed inset-0 z-40 bg-transparent xl:hidden"
                     onClick={toggleMenu}
                     aria-hidden="true"
                 />

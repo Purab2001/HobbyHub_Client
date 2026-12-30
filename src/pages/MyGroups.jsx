@@ -1,248 +1,96 @@
-import React, { useState, useEffect, useContext } from 'react';
-// eslint-disable-next-line no-unused-vars
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
 import { FaEdit, FaTrash, FaPlus } from 'react-icons/fa';
 import { Link } from 'react-router';
-import { AuthContext } from '../context/AuthContext';
-import LoadingSpinner from '../ui/LoadingSpinner';
+import { toast } from 'react-toastify';
 import Button from '../ui/Button';
-import { ToastContainer, toast } from 'react-toastify';
+import ErrorMessage from '../ui/ErrorMessage';
+import LoadingSpinner from '../ui/LoadingSpinner';
 import showAlert from '../ui/Alert';
+import GroupTable from '../components/groups/GroupTable';
 import UpdateModal from '../components/UpdateModal';
+import VerifyEmailNotice from '../components/VerifyEmailNotice';
+import { useDeleteGroup, useMyGroups } from '../hooks/useGroups';
 
 const MyGroups = () => {
-    const [myGroups, setMyGroups] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const { user } = useContext(AuthContext);
+    const { data, isPending, error, refetch } = useMyGroups();
+    const deleteGroup = useDeleteGroup();
+    const [editing, setEditing] = useState(null);
 
-    const [modalOpen, setModalOpen] = useState(false);
-    const [selectedGroupId, setSelectedGroupId] = useState(null);
-
-    useEffect(() => {
-        const fetchMyGroups = async () => {
-            try {
-                const response = await fetch('https://hobby-hub-server.vercel.app/groups');
-
-                if (!response.ok) {
-                    throw new Error('Failed to fetch groups');
-                }
-
-                const allGroups = await response.json();
-                const userGroups = allGroups.filter(group => group.creatorEmail === user.email);
-
-                setMyGroups(userGroups);
-            } catch (err) {
-                console.error('Error fetching groups:', err);
-                setError(err.message);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        if (user) {
-            fetchMyGroups();
-        }
-    }, [user]);
-
-    const handleDelete = async (groupId, groupName) => {
+    const handleDelete = (group) => {
         showAlert({
             title: 'Delete Group',
-            text: `Are you sure you want to delete "${groupName}"? This action cannot be undone.`,
+            text: `Are you sure you want to delete "${group.groupName}"? This action cannot be undone.`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: 'Delete',
-            cancelButtonText: 'Cancel',
-            onConfirm: async () => {
-                try {
-                    const response = await fetch(`https://hobby-hub-server.vercel.app/groups/${groupId}`, {
-                        method: 'DELETE',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        }
-                    });
-
-                    if (!response.ok) {
-                        throw new Error('Failed to delete group');
-                    }
-
-                    setMyGroups(myGroups.filter(group => group._id !== groupId));
-                    toast.success('Group deleted successfully!');
-                } catch (err) {
-                    console.error('Error deleting group:', err);
-                    toast.error('Failed to delete group');
-                }
-            }
+            onConfirm: () =>
+                deleteGroup.mutate(group._id, {
+                    onSuccess: () => toast.success('Group deleted'),
+                    onError: (err) => toast.error(err.message),
+                }),
         });
     };
 
-    const handleUpdate = (groupId) => {
-        setSelectedGroupId(groupId);
-        setModalOpen(true);
-    };
+    if (isPending) return <LoadingSpinner />;
+    if (error) return <ErrorMessage error={error} onRetry={refetch} />;
 
-    const handleUpdateSuccess = (updatedGroup) => {
-        console.log('Updated group received:', updatedGroup);
-
-        const fetchUpdatedGroups = async () => {
-            try {
-                setLoading(true);
-                const response = await fetch('https://hobby-hub-server.vercel.app/groups');
-
-                if (!response.ok) {
-                    throw new Error('Failed to fetch updated groups');
-                }
-
-                const allGroups = await response.json();
-                const userGroups = allGroups.filter(group => group.creatorEmail === user.email);
-
-                setMyGroups(userGroups);
-                toast.success('Group updated successfully!');
-            } catch (err) {
-                console.error('Error refreshing groups:', err);
-
-                setMyGroups(myGroups.map(group =>
-                    group._id === updatedGroup._id ? { ...group, ...updatedGroup } : group
-                ));
-
-                toast.success('Group updated successfully, but some data may not be refreshed.');
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        if (user) {
-            fetchUpdatedGroups();
-        }
-    };
-
-    if (loading) {
-        return (
-            <div className="flex items-center justify-center min-h-[calc(100vh-80px)]">
-                <LoadingSpinner />
-            </div>
-        );
-    }
-
-    if (error) {
-        return (
-            <div className="container mx-auto px-4 py-8">
-                <div className="text-center py-10 text-red-500">
-                    <h2 className="text-xl font-semibold mb-2">Error</h2>
-                    <p>{error}</p>
-                </div>
-            </div>
-        );
-    }
+    const owned = data.items.filter((group) => group.role === 'owner');
+    const joined = data.items.filter((group) => group.role !== 'owner');
 
     return (
-        <motion.div
-            className="container mx-auto min-h-[calc(100vh-65px)] px-6 md:px-12 lg:px-24 py-16"
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.8 }}
-        >
-            <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} />
+        <div className="container mx-auto min-h-[calc(100vh-65px)] px-6 md:px-12 py-16">
+            {editing && <UpdateModal group={editing} onClose={() => setEditing(null)} />}
+            <VerifyEmailNotice />
 
-            {/* Update Modal */}
-            <UpdateModal
-                isOpen={modalOpen}
-                onClose={() => setModalOpen(false)}
-                groupId={selectedGroupId}
-                onSuccess={handleUpdateSuccess}
-                user={user}
-            />
-
-            <motion.div
-                className="flex flex-col sm:flex-row justify-center sm:justify-between items-center mb-6 text-center sm:text-left"
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.5 }}
-            >
+            <div className="flex flex-col sm:flex-row sm:justify-between items-center gap-4 mb-6 text-center sm:text-left">
                 <div>
                     <h1 className="text-3xl font-bold mb-2">My Groups</h1>
-                    <p className="opacity-80">Manage all the groups you have created</p>
+                    <p className="opacity-80">Manage your own groups and see the ones you joined</p>
                 </div>
-                <div className="mt-4 sm:mt-0">
-                    <Link to="/dashboard/create-groups">
-                        <Button className="flex items-center gap-2">
-                            <FaPlus /> Create New Group
-                        </Button>
-                    </Link>
-                </div>
-            </motion.div>
+                <Link to="/dashboard/create-groups" className="btn btn-neutral shadow-none">
+                    <FaPlus /> Create New Group
+                </Link>
+            </div>
 
-            {myGroups.length === 0 ? (
-                <div className="text-center py-10 bg-base-100 rounded-lg shadow-sm">
-                    <p className="mb-4">You haven't created any groups yet.</p>
-                    <Link to="/dashboard/create-groups">
-                        <Button variant="primary">Create Your First Group</Button>
-                    </Link>
-                </div>
+            <h2 className="text-xl font-semibold mb-3">Groups you own</h2>
+            {owned.length === 0 ? (
+                <p className="text-center py-10 bg-base-100 rounded-lg shadow-sm">You haven't created any groups yet.</p>
             ) : (
-                <motion.div
-                    className="overflow-x-visible overflow-y-visible"
-                    initial={{ opacity: 0, y: 0 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                >
-                    <table className="w-full table-auto border-collapse bg-base-100 rounded-lg shadow-sm">
-                        <thead>
-                            <tr className="bg-base-200 text-left">
-                                <th className="px-4 py-3 font-medium">GROUP NAME</th>
-                                <th className="px-4 py-3 font-medium">HOBBY CATEGORY</th>
-                                <th className="px-4 py-3 font-medium">MEETING LOCATION</th>
-                                <th className="px-4 py-3 font-medium">MAX MEMBERS</th>
-                                <th className="px-4 py-3 font-medium">START DATE</th>
-                                <th className="px-4 py-3 font-medium">ACTIONS</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {myGroups.map((group, idx) => (
-                                <motion.tr
-                                    key={group._id}
-                                    className="border-t border-base-200 hover:bg-base-200/50"
-                                    initial={{ opacity: 0, y: 20 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true, amount: 0.2 }}
-                                    transition={{ duration: 0.4, delay: idx * 0.05 }}
-                                >
-                                    <td className="px-4 py-3">{group.groupName}</td>
-                                    <td className="px-4 py-3">{group.category}</td>
-                                    <td className="px-4 py-3">{group.location}</td>
-                                    <td className="px-4 py-3">{group.maxMembers}</td>
-                                    <td className="px-4 py-3">
-                                        {new Date(group.startDate).toLocaleDateString('en-US', {
-                                            year: 'numeric',
-                                            month: '2-digit',
-                                            day: '2-digit'
-                                        })}
-                                    </td>
-                                    <td className="px-4 py-3">
-                                        <div className="flex gap-2">
-                                            <button
-                                                onClick={() => handleUpdate(group._id)}
-                                                className="btn btn-sm btn-outline shadow-none"
-                                            >
-                                                <FaEdit /> Update
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(group._id, group.groupName)}
-                                                className="btn btn-sm btn-outline btn-error shadow-none"
-                                            >
-                                                <FaTrash /> Delete
-                                            </button>
-                                        </div>
-                                    </td>
-                                </motion.tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </motion.div>
+                <GroupTable
+                    groups={owned}
+                    renderActions={(group) => (
+                        <div className="flex gap-2">
+                            <Link to={`/groups/${group._id}?tab=members`} className="btn btn-sm btn-outline shadow-none">
+                                Members
+                            </Link>
+                            <Button size="sm" variant="outline" onClick={() => setEditing(group)}>
+                                <FaEdit /> Update
+                            </Button>
+                            <button
+                                onClick={() => handleDelete(group)}
+                                className="btn btn-sm btn-outline btn-error shadow-none"
+                            >
+                                <FaTrash /> Delete
+                            </button>
+                        </div>
+                    )}
+                />
             )}
-        </motion.div>
+
+            <h2 className="text-xl font-semibold mt-10 mb-3">Groups you joined</h2>
+            {joined.length === 0 ? (
+                <p className="text-center py-10 bg-base-100 rounded-lg shadow-sm">
+                    You haven't joined any groups yet. <Link to="/groups" className="link">Find one</Link>
+                </p>
+            ) : (
+                <GroupTable
+                    groups={joined}
+                    renderActions={(group) => (
+                        <Link to={`/groups/${group._id}`} className="btn btn-sm btn-outline shadow-none">View</Link>
+                    )}
+                />
+            )}
+        </div>
     );
 };
 

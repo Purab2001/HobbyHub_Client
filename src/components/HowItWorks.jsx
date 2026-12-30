@@ -92,7 +92,7 @@ const HowItWorks = () => {
                 </div>
 
                 <div className="flex justify-center mt-10">
-                    <Link to={user ? "/createGroup" : "/login"}>
+                    <Link to={"/dashboard/create-groups"}>
                         <Button variant="primary" size="lg">
                             {user ? "Create Your Own Group" : "Login to Create a Group"}
                         </Button>

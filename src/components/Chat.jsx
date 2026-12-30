@@ -1,0 +1,111 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { toast } from 'react-toastify';
+import Avatar from './Avatar';
+import ReportButton from './ReportButton';
+import ErrorMessage from '../ui/ErrorMessage';
+import showAlert from '../ui/Alert';
+import { useAuth } from '../hooks/useAuth';
+import { useRoom } from '../hooks/useRealtime';
+import { useDeleteMessage, useMessages, useSendMessage } from '../hooks/useMessages';
+
+const time = (value) =>
+    new Date(value).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+// The conversation of one group or one event. canModerate is true for owners and moderators.
+const Chat = ({ type, id, canModerate }) => {
+    const { user } = useAuth();
+    const { data, isPending, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useMessages(type, id);
+    const send = useSendMessage(type, id);
+    const remove = useDeleteMessage(type, id);
+    const { typing, sendTyping } = useRoom(type, id);
+    const [text, setText] = useState('');
+    const list = useRef(null);
+
+    // Pages arrive newest first; show them oldest to newest.
+    const messages = data ? [...data.pages].reverse().flatMap((page) => page.items) : [];
+    const newest = messages.at(-1)?._id;
+
+    useEffect(() => {
+        if (list.current) list.current.scrollTop = list.current.scrollHeight;
+    }, [newest]);
+
+    if (isPending) return <p className="text-center py-8">Loading messages...</p>;
+    if (error) return <ErrorMessage error={error} onRetry={refetch} />;
+
+    const submit = (e) => {
+        e.preventDefault();
+        if (!text.trim() || send.isPending) return;
+        send.mutate(text, {
+            onSuccess: () => setText(''),
+            onError: (err) => toast.error(err.fields?.text || err.message),
+        });
+    };
+
+    const confirmDelete = (message) =>
+        showAlert({
+            title: 'Delete message',
+            text: 'This message will be removed for everyone.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Delete',
+            onConfirm: () => remove.mutate(message._id, { onError: (err) => toast.error(err.message) }),
+        });
+
+    return (
+        <div>
+            <div ref={list} className="max-h-96 overflow-y-auto space-y-4 pr-2" aria-live="polite">
+                {hasNextPage && (
+                    <button className="btn btn-xs btn-ghost w-full" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
+                        Show earlier messages
+                    </button>
+                )}
+                {messages.length === 0 && <p className="text-center py-8 opacity-70">No messages yet. Say hello.</p>}
+                {messages.map((message) => (
+                    <div key={message._id} className="flex gap-3">
+                        <Avatar name={message.name} photo={message.photo} />
+                        <div className="min-w-0 flex-1">
+                            <div className="text-sm">
+                                <Link to={`/u/${message.uid}`} className="font-medium">{message.name}</Link>
+                                <span className="ml-2 text-xs opacity-60">{time(message.createdAt)}</span>
+                            </div>
+                            {message.deleted ? (
+                                <p className="italic opacity-60">Message deleted</p>
+                            ) : (
+                                <>
+                                    <p className="whitespace-pre-line break-words">{message.text}</p>
+                                    <div className="flex gap-3">
+                                        {(canModerate || message.uid === user.uid) && (
+                                            <button className="link text-xs opacity-70" onClick={() => confirmDelete(message)}>
+                                                Delete
+                                            </button>
+                                        )}
+                                        {message.uid !== user.uid && <ReportButton targetType="message" targetId={message._id} />}
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            <p className="h-5 text-xs opacity-60 mt-1">{typing && `${typing} is typing...`}</p>
+            <form onSubmit={submit} className="flex gap-2">
+                <input
+                    className="input flex-1"
+                    aria-label="Message"
+                    placeholder="Write a message"
+                    maxLength={1000}
+                    value={text}
+                    onChange={(e) => {
+                        setText(e.target.value);
+                        sendTyping();
+                    }}
+                />
+                <button className="btn btn-neutral shadow-none" disabled={!text.trim() || send.isPending}>Send</button>
+            </form>
+        </div>
+    );
+};
+
+export default Chat;

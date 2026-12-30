@@ -29,12 +29,12 @@ const PopularHobbies = () => {
         {
             name: 'Board Games',
             icon: <FaDice className="text-2xl" />,
-            link: '/groups?category=Board Games'
+            link: '/groups?category=Board%20Games'
         },
         {
-            name: 'Painting',
+            name: 'Drawing & Painting',
             icon: <FaPaintBrush className="text-2xl" />,
-            link: '/groups?category=Painting'
+            link: '/groups?category=Drawing%20%26%20Painting'
         },
     ];
 

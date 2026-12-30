@@ -39,7 +39,7 @@ const Header = () => {
             title: "Share Your Passions",
             description: "Create your own groups and invite others to participate in your favorite activities.",
             buttonText: "Create a Group",
-            buttonLink: "/createGroup"
+            buttonLink: "/dashboard/create-groups"
         }
     ];
 

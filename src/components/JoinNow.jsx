@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router';
 import Button from '../ui/Button';
 import { AuthContext } from '../context/AuthContext';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 
 const JoinNow = () => {
     const { user } = useContext(AuthContext);
@@ -31,7 +31,6 @@ const JoinNow = () => {
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.8 }}
         >
-            <ToastContainer />
             <div className="px-6 text-center">
                 <h2 className="text-3xl md:text-4xl font-bold mb-4">
                     Ready to Find Your Hobby Community?

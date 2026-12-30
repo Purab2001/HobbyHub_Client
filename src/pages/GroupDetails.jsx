@@ -1,167 +1,119 @@
-import React, { useContext, useState } from 'react';
-import { useLoaderData } from 'react-router';
-import { FaCalendarAlt, FaUsers, FaInfoCircle, FaUserCircle, FaUserPlus, FaTimesCircle } from 'react-icons/fa';
+import React from 'react';
+import { Link, useParams, useSearchParams } from 'react-router';
+import { FaCalendarAlt, FaUsers, FaUserCircle } from 'react-icons/fa';
 import { BiSolidCategory } from 'react-icons/bi';
 import { MdLocationOn } from 'react-icons/md';
-import { AuthContext } from '../context/AuthContext';
-import Button from '../ui/Button';
-import showAlert from '../ui/Alert';
+import LoadingSpinner from '../ui/LoadingSpinner';
+import ErrorMessage from '../ui/ErrorMessage';
+import JoinPanel from '../components/groups/JoinPanel';
+import MemberList from '../components/groups/MemberList';
+import GroupEvents from '../components/events/GroupEvents';
+import Chat from '../components/Chat';
+import ReportButton from '../components/ReportButton';
+import { useMembership } from '../hooks/useMembership';
+import { useRoom } from '../hooks/useRealtime';
+import HobbyCard from '../assets/HobbyCard.jpg';
+import { useGroup } from '../hooks/useGroups';
+import { formatDate } from '../lib/dates';
+
+const Fact = ({ icon, label, children }) => (
+    <div className="flex items-center gap-4">
+        {icon}
+        <div>
+            <div className="font-medium">{label}</div>
+            <div>{children}</div>
+        </div>
+    </div>
+);
+
+// Keeps the page live for members, whichever tab is open.
+const LiveRoom = ({ groupId }) => {
+    useRoom('group', groupId);
+    return null;
+};
 
 const GroupDetails = () => {
-    const group = useLoaderData();
-    const { groupName, category, description, location, maxMembers, startDate, imageUrl, createdBy, creatorEmail } = group;
-    const { user } = useContext(AuthContext);
-    const [hasJoined, setHasJoined] = useState(false);
+    const { id } = useParams();
+    const [params, setParams] = useSearchParams();
+    const { data: group, isPending, error, refetch } = useGroup(id);
+    const role = useMembership(id).data?.role;
 
-    const formattedDate = startDate ? new Date(startDate).toISOString().split('T')[0] : '';
-    const isCreator = user && (user.email === creatorEmail || user.displayName === createdBy);
+    if (isPending) return <LoadingSpinner />;
+    if (error) return <ErrorMessage error={error} onRetry={error.status === 404 ? undefined : refetch} />;
 
-    const isExpired = startDate && new Date(startDate) < new Date(new Date().toDateString());
-
-    const handleGroupAction = () => {
-        if (hasJoined) {
-            showAlert({
-                title: 'Left Group',
-                text: `You've left "${groupName}"`,
-                icon: 'info',
-                confirmButtonText: 'OK'
-            });
-            setHasJoined(false);
-        } else {
-            showAlert({
-                title: 'Success!',
-                text: `You've successfully joined "${groupName}"!`,
-                icon: 'success',
-                confirmButtonText: 'Great!'
-            });
-            setHasJoined(true);
-        }
-    };
+    const tabs = [
+        ['about', 'About'],
+        ['events', 'Events'],
+        ['members', `Members (${group.memberCount})`],
+        ['discussion', 'Discussion'],
+    ];
+    const tab = tabs.find(([key]) => key === params.get('tab'))?.[0] || 'about';
 
     return (
-        <section className='bg-base-200'>
+        <section className="bg-base-200 min-h-[calc(100vh-65px)]">
             <div className="container mx-auto px-6 py-16">
-                <div className="max-w-4xl mx-auto">
-                    <div className="bg-base-100 rounded-lg overflow-hidden shadow-md">
-                        {/* Group image section */}
-                        <div className="flex flex-col md:flex-row">
-                            <div className="md:w-[350px] h-[300px] md:h-auto bg-slate-700 flex items-center justify-center">
-                                {imageUrl ? (
-                                    <img
-                                        src={imageUrl}
-                                        alt={groupName}
-                                        className="w-full h-full object-cover"
-                                    />
-                                ) : (
-                                    <div className="text-center text-white opacity-70">
-                                        Group Image
-                                    </div>
-                                )}
-                            </div>
+                <div className="max-w-4xl mx-auto bg-base-100 rounded-lg overflow-hidden shadow-md">
+                    <img src={group.imageUrl || HobbyCard} alt="" className="w-full h-64 object-cover" />
 
-                            {/* Group details header */}
-                            <div className="p-6 md:flex-1">
-                                <h1 className="text-2xl md:text-3xl font-bold mb-2">{groupName}</h1>
-                                <div className="flex items-center mb-2">
-                                    <BiSolidCategory className="mr-2" />
-                                    <span className='text-sm opacity-70'>{category}</span>
-                                </div>
-
-                                <div className="flex items-center mb-4">
-                                    <MdLocationOn className="mr-2" />
-                                    <span className='text-sm opacity-70'>{location}</span>
-                                </div>
-
-                                <p className="text-base-content/80 mb-6">
-                                    {description}
-                                </p>
-                            </div>
+                    <div className="p-6">
+                        <h1 className="text-2xl md:text-3xl font-bold mb-3">{group.groupName}</h1>
+                        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm opacity-70">
+                            <span className="flex items-center gap-2"><BiSolidCategory /> {group.category}</span>
+                            <span className="flex items-center gap-2"><MdLocationOn /> {group.location}</span>
                         </div>
+                    </div>
 
-                        <div className="border-t border-base-300">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
-                                <div className="space-y-4">
-                                    {/* Start date */}
-                                    <div className="flex items-center gap-4">
-                                        <FaCalendarAlt size={20} />
-                                        <div>
-                                            <div className="font-medium">Start Date</div>
-                                            <div>{formattedDate}</div>
-                                        </div>
-                                    </div>
+                    <div role="tablist" className="tabs tabs-border px-4 border-b border-base-300">
+                        {tabs.map(([key, label]) => (
+                            <button
+                                key={key}
+                                role="tab"
+                                aria-selected={tab === key}
+                                className={`tab ${tab === key ? 'tab-active' : ''}`}
+                                onClick={() => setParams(key === 'about' ? {} : { tab: key }, { replace: true })}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
 
-                                    {/* Max members */}
-                                    <div className="flex items-center gap-4">
-                                        <FaUsers size={20} />
-                                        <div>
-                                            <div className="font-medium">Max Members</div>
-                                            <div>{maxMembers}</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-4">
-                                    {/* Creator */}
-                                    <div className="flex items-center gap-4">
-                                        <FaUserCircle size={20} />
-                                        <div>
-                                            <div className="font-medium">Creator</div>
-                                            <div className="mt-1">
-                                                {createdBy}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Description section */}
-                            <div className="border-t border-base-300 p-6">
-                                <div>
-                                    <div className="flex items-center mb-3">
-                                        <FaInfoCircle className="mr-2" />
-                                        <h3 className="text-lg font-medium">Description</h3>
-                                    </div>
-                                    <p className="text-base-content/80 whitespace-pre-line">
-                                        {description}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Join/Cancel button */}
-                        <div className="border-t border-base-300 p-6 flex justify-center">
-                            {isCreator ? (
-                                <div className="px-10 py-3 rounded bg-base-200 text-base-content font-semibold flex items-center gap-2">
-                                    <FaUserCircle size={18} />
-                                    You've created the group
-                                </div>
-                            ) : isExpired ? (
-                                <div className="px-10 py-3 rounded bg-base-200 text-base-content font-semibold flex items-center gap-2">
-                                    <FaTimesCircle size={18} />
-                                    This group is no longer active
-                                </div>
+                    <div role="tabpanel" className="p-6">
+                        {tab === 'members' && <MemberList groupId={group._id} />}
+                        {tab === 'events' && <GroupEvents groupId={group._id} />}
+                        {tab === 'discussion' &&
+                            (role ? (
+                                <Chat type="group" id={group._id} canModerate={role !== 'member'} />
                             ) : (
-                                <Button
-                                    className={`px-10 py-3 flex items-center justify-center gap-2 ${hasJoined ? 'btn-error' : ''
-                                        }`}
-                                    onClick={handleGroupAction}
-                                    size='lg'
-                                    variant={hasJoined ? 'outline' : 'primary'}
-                                >
-                                    {hasJoined ? (
-                                        <>
-                                            <FaTimesCircle size={16} />
-                                            Cancel Membership
-                                        </>
-                                    ) : (
-                                        <>
-                                            <FaUserPlus size={16} />
-                                            Join Group
-                                        </>
-                                    )}
-                                </Button>
-                            )}
-                        </div>
+                                <p className="text-center py-8 opacity-70">Join this group to take part in the discussion.</p>
+                            ))}
+                        {tab === 'about' && (
+                            <>
+                                <p className="whitespace-pre-line text-base-content/80 mb-8">{group.description}</p>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <Fact icon={<FaCalendarAlt size={20} />} label="Start date">
+                                        {formatDate(group.startDate)}
+                                    </Fact>
+                                    <Fact icon={<FaUsers size={20} />} label="Members">
+                                        {group.memberCount} of {group.maxMembers}
+                                    </Fact>
+                                    <Fact icon={<FaUserCircle size={20} />} label="Organizer">
+                                        {group.ownerUid ? (
+                                            <Link to={`/u/${group.ownerUid}`} className="link">{group.createdBy}</Link>
+                                        ) : (
+                                            group.createdBy
+                                        )}
+                                    </Fact>
+                                </div>
+                                <div className="mt-6 text-right">
+                                    <ReportButton targetType="group" targetId={group._id} />
+                                </div>
+                            </>
+                        )}
+                    </div>
+
+                    {role && <LiveRoom groupId={group._id} />}
+                    <div className="border-t border-base-300 p-6 flex justify-center">
+                        <JoinPanel group={group} />
                     </div>
                 </div>
             </div>

@@ -61,11 +61,10 @@ const Register = () => {
         }
 
         try {
-            const result = await createUser(email, password);
+            await createUser(email, password);
 
             try {
                 await updateUserProfile(name, photoUrl || '');
-                await result.user.reload();
             } catch (profileError) {
                 console.error('Error updating profile:', profileError);
             }

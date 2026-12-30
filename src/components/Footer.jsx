@@ -97,7 +97,7 @@ const Footer = () => {
                             <ul className="space-y-2">
                                 <li><Link to="/" className="opacity-70 hover:opacity-100 transition-opacity">Home</Link></li>
                                 <li><Link to="/groups" className="opacity-70 hover:opacity-100 transition-opacity">All Groups</Link></li>
-                                <li><Link to="/createGroup" className="opacity-70 hover:opacity-100 transition-opacity">Create a Group</Link></li>
+                                <li><Link to="/dashboard/create-groups" className="opacity-70 hover:opacity-100 transition-opacity">Create a Group</Link></li>
                                 <li><Link to="/about" className="opacity-70 hover:opacity-100 transition-opacity">About Us</Link></li>
                             </ul>
                         </div>

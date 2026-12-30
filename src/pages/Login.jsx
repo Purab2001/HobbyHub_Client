@@ -1,7 +1,7 @@
 import React, { useState, useContext } from 'react';
 // eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { FcGoogle } from "react-icons/fc";
 import Button from '../ui/Button';
@@ -19,6 +19,7 @@ const Login = () => {
     });
 
     const navigate = useNavigate();
+    const destination = useLocation().state?.from || '/';
     const { signIn, signInWithGoogle } = useContext(AuthContext);
 
     const handleChange = (e) => {
@@ -42,7 +43,7 @@ const Login = () => {
                 text: 'You have successfully logged in to your account.',
                 icon: 'success',
                 onConfirm: () => {
-                    navigate('/');
+                    navigate(destination, { replace: true });
                 }
             });
         } catch (error) {
@@ -62,7 +63,7 @@ const Login = () => {
                 text: 'You have successfully signed in with Google.',
                 icon: 'success',
                 onConfirm: () => {
-                    navigate('/');
+                    navigate(destination, { replace: true });
                 }
             });
         } catch (error) {

@@ -1,59 +1,35 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { AuthContext } from '../../context/AuthContext';
-import { FaPlus, FaLayerGroup, FaUsers, FaClock } from 'react-icons/fa';
+import React from 'react';
+import { FaPlus, FaLayerGroup, FaUsers } from 'react-icons/fa';
 import LoadingSpinner from '../../ui/LoadingSpinner';
+import ErrorMessage from '../../ui/ErrorMessage';
+import { useMyGroups } from '../../hooks/useGroups';
+import { useMyEvents } from '../../hooks/useEvents';
+import EventCard from '../../components/events/EventCard';
+import { Link } from 'react-router';
 
 const DashboardHome = () => {
-    const { user } = useContext(AuthContext);
-    const [groups, setGroups] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [recentActivities, setRecentActivities] = useState([]);
+    const { data, isPending, error, refetch } = useMyGroups();
+    const events = useMyEvents().data?.items || [];
 
-    useEffect(() => {
-        const fetchGroups = async () => {
-            try {
-                const res = await fetch('https://hobby-hub-server.vercel.app/groups');
-                const data = await res.json();
-                setGroups(data);
-                // Simulate recent activity (replace with real activity if available)
-                setRecentActivities(
-                    data
-                        .filter(g => g.creatorEmail === user?.email)
-                        .slice(-5)
-                        .map(g => ({
-                            type: 'Created Group',
-                            groupName: g.groupName,
-                            date: g.startDate,
-                        }))
-                );
-            } catch {
-                setGroups([]);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchGroups();
-    }, [user]);
+    if (isPending) return <LoadingSpinner />;
+    if (error) return <ErrorMessage error={error} onRetry={refetch} />;
 
-    if (loading) {
-        return <LoadingSpinner />;
-    }
-
-    const userGroups = groups.filter(g => g.creatorEmail === user?.email);
-    const activeGroups = userGroups.filter(g => new Date(g.startDate) >= new Date());
-    const totalMembers = userGroups.reduce((sum, g) => sum + (parseInt(g.maxMembers) || 0), 0);
+    const owned = data.items.filter((group) => group.role === 'owner');
+    const joined = data.items.filter((group) => group.role !== 'owner');
+    const peopleInOwned = owned.reduce((sum, group) => sum + group.memberCount, 0);
+    // The server sends the most recent first.
+    const recentGroups = data.items.slice(0, 5);
 
     const stats = [
-        { title: 'Groups Created', value: userGroups.length, icon: <FaPlus /> },
-        { title: 'Active Groups', value: activeGroups.length, icon: <FaLayerGroup /> },
-        { title: 'Total Members', value: totalMembers, icon: <FaUsers /> },
-        { title: 'Recent Activity', value: recentActivities.length, icon: <FaClock /> },
+        { title: 'Groups You Own', value: owned.length, icon: <FaPlus /> },
+        { title: 'Groups Joined', value: joined.length, icon: <FaLayerGroup /> },
+        { title: 'Members in Your Groups', value: peopleInOwned, icon: <FaUsers /> },
     ];
 
     return (
         <div className="p-6 md:p-10">
             <h1 className="text-2xl font-bold mb-6">Dashboard Home</h1>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
                 {stats.map((stat) => (
                     <div key={stat.title} className="bg-base-100 rounded-lg shadow p-6 flex flex-col items-center">
                         <div className="text-3xl mb-2 text-primary">{stat.icon}</div>
@@ -62,19 +38,29 @@ const DashboardHome = () => {
                     </div>
                 ))}
             </div>
+            <div className="mb-10">
+                <h2 className="text-xl font-semibold mb-4">Your Upcoming Events</h2>
+                {events.length === 0 ? (
+                    <div className="opacity-60">Nothing planned. <Link to="/events" className="link">Find an event</Link></div>
+                ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                        {events.slice(0, 6).map((event) => <EventCard key={event._id} event={event} />)}
+                    </div>
+                )}
+            </div>
             <div>
                 <h2 className="text-xl font-semibold mb-4">Recent Activity</h2>
-                {recentActivities.length === 0 ? (
+                {recentGroups.length === 0 ? (
                     <div className="opacity-60">No recent activity.</div>
                 ) : (
                     <ul className="space-y-3">
-                        {recentActivities.map((activity, idx) => (
-                            <li key={idx} className="bg-base-100 rounded shadow p-4 flex items-center">
+                        {recentGroups.map((group) => (
+                            <li key={group._id} className="bg-base-100 rounded shadow p-4 flex items-center">
                                 <span className="mr-3 text-lg text-primary"><FaPlus /></span>
                                 <span>
-                                    <span className="font-medium">{activity.type}</span> — <span>{activity.groupName}</span>
+                                    <span className="font-medium">{group.role === 'owner' ? 'Your group' : 'Joined'}</span> — <Link to={`/groups/${group._id}`} className="link">{group.groupName}</Link>
                                     <span className="ml-2 text-xs opacity-70">
-                                        {new Date(activity.date).toLocaleDateString()}
+                                        {new Date(group.joinedAt).toLocaleDateString()}
                                     </span>
                                 </span>
                             </li>
