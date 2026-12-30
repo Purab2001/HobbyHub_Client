@@ -12,7 +12,7 @@ import { useMembers, useMembership } from '../hooks/useMembership';
 import { useGroupEvents } from '../hooks/useEvents';
 import { agendaDay } from '../lib/eventDates';
 import { useRoom } from '../hooks/useRealtime';
-import HobbyCard from '../assets/HobbyCard.jpg';
+import GroupImage from '../components/groups/GroupImage';
 import { useGroup } from '../hooks/useGroups';
 import { formatDate } from '../lib/dates';
 
@@ -66,14 +66,14 @@ const GroupDetails = () => {
 
     return (
         <section className="min-h-[calc(100vh-65px)]">
-            <img src={group.imageUrl || HobbyCard} alt="" className="w-full h-48 md:h-64 object-cover" />
+            <GroupImage src={group.imageUrl} className="w-full h-48 md:h-64 object-cover" />
 
             <div className="max-w-6xl mx-auto px-4 lg:px-12 py-8">
                 <div className="flex flex-wrap items-end gap-6">
                     <div className="grow basis-80 min-w-0">
                         <div className="flex flex-wrap gap-2">
                             <span className="badge badge-soft badge-primary">{group.category}</span>
-                            <span className="badge badge-ghost">{group.location}</span>
+                            {group.location && <span className="badge badge-ghost">{group.location}</span>}
                         </div>
                         <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mt-3 break-words">{group.groupName}</h1>
                     </div>
