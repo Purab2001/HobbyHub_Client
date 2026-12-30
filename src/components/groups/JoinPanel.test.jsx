@@ -30,6 +30,11 @@ it('lets a signed-in visitor join', async () => {
     expect(state.join).toHaveBeenCalled();
 });
 
+it('still lets people join after the start date', () => {
+    show({ startDate: '2000-01-01' });
+    expect(screen.getByRole('button', { name: 'Join group' })).toBeInTheDocument();
+});
+
 it('asks signed-out visitors to sign in', () => {
     state.user = null;
     show();
@@ -39,7 +44,6 @@ it('asks signed-out visitors to sign in', () => {
 it.each([
     ['owner', {}, 'You own this group'],
     [null, { memberCount: 3 }, 'This group is full'],
-    [null, { startDate: '2000-01-01' }, 'This group is no longer active'],
 ])('shows the right message (%s %j)', (role, changes, message) => {
     state.role = role;
     show(changes);

@@ -14,14 +14,16 @@ export const api = async (path, { method = 'GET', body } = {}) => {
     // Firebase refreshes the token here when it is close to expiring.
     const token = await auth.currentUser?.getIdToken();
     if (token) headers.Authorization = `Bearer ${token}`;
-    if (body) headers['Content-Type'] = 'application/json';
+    // Files are sent as they are; everything else as JSON.
+    const isFile = body instanceof Blob;
+    if (body) headers['Content-Type'] = isFile ? body.type : 'application/json';
 
     let response;
     try {
         response = await fetch(`${import.meta.env.VITE_API_URL}${path}`, {
             method,
             headers,
-            body: body && JSON.stringify(body),
+            body: isFile ? body : body && JSON.stringify(body),
         });
     } catch {
         throw new ApiError("We couldn't reach HobbyHub. Check your connection and try again.", 0);

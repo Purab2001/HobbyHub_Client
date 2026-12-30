@@ -11,15 +11,6 @@ export const formatDate = (day) => {
     });
 };
 
-export const isPastDay = (day, now = new Date()) => {
-    const today = [
-        now.getFullYear(),
-        String(now.getMonth() + 1).padStart(2, '0'),
-        String(now.getDate()).padStart(2, '0'),
-    ].join('-');
-    return Boolean(day) && String(day).slice(0, 10) < today;
-};
-
 // The visitor's calendar day, `offset` days from now, as YYYY-MM-DD.
 export const dayFromNow = (offset, now = new Date()) => {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);

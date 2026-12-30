@@ -5,7 +5,6 @@ import Button from '../../ui/Button';
 import showAlert from '../../ui/Alert';
 import { useAuth } from '../../hooks/useAuth';
 import { useJoinGroup, useLeaveGroup, useMembership } from '../../hooks/useMembership';
-import { isPastDay } from '../../lib/dates';
 
 const Status = ({ children }) => <p className="font-semibold text-center">{children}</p>;
 
@@ -46,7 +45,6 @@ const JoinPanel = ({ group }) => {
         );
     }
 
-    if (isPastDay(group.startDate)) return <Status>This group is no longer active</Status>;
     if (group.memberCount >= group.maxMembers) return <Status>This group is full</Status>;
 
     if (!user) {
