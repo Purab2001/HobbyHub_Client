@@ -61,5 +61,23 @@ export const useUpdateEvent = (id) =>
 export const useCancelEvent = (id) =>
     useEventMutation(() => api(`/events/${id}/cancel`, { method: 'POST' }));
 
+// Only group members can reply, so this joins the group first.
+export const useJoinAndRsvp = (id, groupId) => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async () => {
+            await api(`/groups/${groupId}/membership`, { method: 'POST' });
+            try {
+                return await api(`/events/${id}/rsvp`, { method: 'POST' });
+            } catch (error) {
+                throw new Error(`You joined the group, but your reply wasn't saved. ${error.message}`, { cause: error });
+            }
+        },
+        // Also after a failure: the person may have joined without the reply being saved.
+        onSettled: () =>
+            Promise.all(['groups', 'profile', 'events'].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
+    });
+};
+
 export const useSetRsvp = (id) =>
     useEventMutation((going) => api(`/events/${id}/rsvp`, { method: going ? 'POST' : 'DELETE' }));

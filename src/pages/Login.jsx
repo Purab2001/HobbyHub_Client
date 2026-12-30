@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import AuthPage from '../components/auth/AuthPage';
 import PasswordField from '../components/auth/PasswordField';
 import Field from '../ui/Field';
@@ -9,7 +10,8 @@ import { useTitle } from '../hooks/useTitle';
 const Login = () => {
     useTitle('Log in');
     const { signIn } = useAuth();
-    const [email, setEmail] = useState('');
+    const { state } = useLocation();
+    const [email, setEmail] = useState(state?.email || '');
     const [password, setPassword] = useState('');
 
     return (
@@ -26,6 +28,9 @@ const Login = () => {
                 <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </Field>
             <PasswordField value={password} onChange={setPassword} autoComplete="current-password" />
+            <p className="text-sm text-right">
+                <Link to="/forgot-password" state={{ ...state, email }} className="link link-primary">Forgot password?</Link>
+            </p>
         </AuthPage>
     );
 };

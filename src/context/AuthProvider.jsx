@@ -10,6 +10,7 @@ import {
     GoogleAuthProvider,
     onAuthStateChanged,
     sendEmailVerification,
+    sendPasswordResetEmail,
     signOut,
     updateProfile
 } from 'firebase/auth';
@@ -40,6 +41,8 @@ export const AuthProvider = ({ children }) => {
     const createUser = (email, password) => createUserWithEmailAndPassword(auth, email, password);
 
     const signIn = (email, password) => signInWithEmailAndPassword(auth, email, password);
+
+    const resetPassword = (email) => sendPasswordResetEmail(auth, email);
 
     const signInWithGoogle = () => signInWithPopup(auth, new GoogleAuthProvider());
 
@@ -77,6 +80,7 @@ export const AuthProvider = ({ children }) => {
         loading,
         createUser,
         signIn,
+        resetPassword,
         signInWithGoogle,
         updateUserProfile,
         reloadUser,

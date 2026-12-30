@@ -31,6 +31,7 @@ const router = createBrowserRouter([
             { path: '/u/:uid', lazy: page(() => import('../pages/Profile')) },
             { path: '/login', lazy: page(() => import('../pages/Login')) },
             { path: '/register', lazy: page(() => import('../pages/Register')) },
+            { path: '/forgot-password', lazy: page(() => import('../pages/ForgotPassword')) },
             { path: '/about', lazy: page(() => import('../pages/AboutUs')) },
             { path: '/terms', lazy: infoPage('terms') },
             { path: '/help', lazy: infoPage('help') },
